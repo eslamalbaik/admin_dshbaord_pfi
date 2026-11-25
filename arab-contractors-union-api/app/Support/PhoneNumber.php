@@ -18,9 +18,17 @@ class PhoneNumber
     /** مقدمات فلسطين: الرقم المحلي بعدها بينحفظ بصيغة 05XXXXXXXX (زي ما كان قبل دعم باقي الدول). */
     private const PALESTINE_CODES = ['970', '972'];
 
+    /** أرقام عربية (٠٥٩) وفارسية (۰۵۹) من كيبورد الجوال ← لاتينية؛ بدونها \D بتشيلها والرقم بيطلع فاضي. */
+    private const LATIN_DIGITS = [
+        '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+        '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+        '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+    ];
+
     public static function normalize(?string $value): ?string
     {
-        $raw = trim((string) $value);
+        $raw = strtr(trim((string) $value), self::LATIN_DIGITS);
         $digits = preg_replace('/\D+/', '', $raw);
         if ($digits === '') {
             return null;
@@ -80,7 +88,7 @@ class PhoneNumber
      */
     public static function looksLikeMobile(?string $value): bool
     {
-        $raw = trim((string) $value);
+        $raw = strtr(trim((string) $value), self::LATIN_DIGITS);
         $normalized = (string) self::normalize($raw);
 
         if (preg_match('/^05\d{8}$/', $normalized)) {

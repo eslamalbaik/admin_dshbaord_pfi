@@ -45,6 +45,16 @@ class MultiCountryAuthorizedPhoneTest extends TestCase
         }
     }
 
+    public function test_arabic_and_persian_digits_normalize_like_latin(): void
+    {
+        foreach (['٠٥٩٩١٢٣٤٥٦', '٥٩٩١٢٣٤٥٦', '+٩٧٠٥٩٩١٢٣٤٥٦', '+970٥٩٩١٢٣٤٥٦', '٠٠٩٧٠ ٥٩٩ ١٢٣ ٤٥٦', '۰۵۹۹۱۲۳۴۵۶'] as $raw) {
+            $this->assertSame('0599123456', PhoneNumber::normalize($raw), $raw);
+            $this->assertTrue(PhoneNumber::looksLikeMobile($raw), $raw);
+        }
+        $this->assertSame('962791234567', PhoneNumber::normalize('+٩٦٢ ٧٩ ١٢٣ ٤٥٦٧'));
+        $this->assertFalse(PhoneNumber::looksLikeMobile('١٨٤'));
+    }
+
     public function test_international_display_format(): void
     {
         $this->assertSame('+970599123456', PhoneNumber::international('0599123456'));

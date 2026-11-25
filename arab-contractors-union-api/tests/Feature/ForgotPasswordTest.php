@@ -50,6 +50,18 @@ class ForgotPasswordTest extends TestCase
             ->assertJsonPath('items.membership_number', '9551_g');
     }
 
+    /** كيبورد الجوال العربي بيكتب ٠٥٩ — كان يرجع 404 contractor_not_found */
+    public function test_send_otp_accepts_arabic_digits(): void
+    {
+        $this->createContractor();
+
+        $this->postJson('/api/v1/contractor/auth/forgot-password/send-otp', [
+            'phone' => '٠٥٩٢٣٧٣٨٠٥',
+        ])
+            ->assertStatus(200)
+            ->assertJsonPath('items.membership_number', '9551_g');
+    }
+
     public function test_send_otp_returns_404_for_unknown_phone(): void
     {
         $this->postJson('/api/v1/contractor/auth/forgot-password/send-otp', [
