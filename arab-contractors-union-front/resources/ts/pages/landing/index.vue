@@ -480,10 +480,16 @@ onMounted(() => {
           <div class="app-dots" role="tablist" aria-label="شرائح التطبيق">
             <button v-for="(sl, i) in appSlides" :key="sl.img" type="button" role="tab" class="app-dot" :class="{ active: i === slideIdx }" :aria-selected="i === slideIdx" :aria-label="`الشريحة ${i + 1}`" @click="goSlide(i)" />
           </div>
-          <a href="#" class="store" aria-label="Google Play">
-            <svg width="28" height="30" viewBox="0 0 36 40" aria-hidden="true"><path d="M2 2l19 18L2 38c-.8-.4-1.2-1.2-1.2-2.2V4.2C.8 3.2 1.2 2.4 2 2z" fill="#2196f3" /><path d="M27.5 13.7L21 20 2 2c.3-.2.7-.2 1.1-.2.5 0 1 .1 1.4.4z" fill="#4caf50" /><path d="M27.5 26.3L4.5 37.8c-.4.3-.9.4-1.4.4-.4 0-.8 0-1.1-.2l19-18z" fill="#f44336" /><path d="M34 20c0 1-.5 1.9-1.4 2.4l-5.1 3.9L21 20l6.5-6.3 5.1 3.9c.9.5 1.4 1.4 1.4 2.4z" fill="#ffc107" /></svg>
-            <span><small>حمل من</small>Google Play</span>
-          </a>
+          <div class="stores">
+            <a href="https://apps.apple.com/us/app/%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF-%D8%A7%D9%84%D9%85%D9%82%D8%A7%D9%88%D9%84%D9%8A%D9%86/id6834750414" class="store" target="_blank" rel="noopener noreferrer" aria-label="App Store">
+              <svg width="26" height="30" viewBox="0 0 384 512" aria-hidden="true"><path fill="#fff" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" /></svg>
+              <span><small>حمل من</small>App Store</span>
+            </a>
+            <a href="#" class="store" aria-label="Google Play">
+              <svg width="28" height="30" viewBox="0 0 36 40" aria-hidden="true"><path d="M2 2l19 18L2 38c-.8-.4-1.2-1.2-1.2-2.2V4.2C.8 3.2 1.2 2.4 2 2z" fill="#2196f3" /><path d="M27.5 13.7L21 20 2 2c.3-.2.7-.2 1.1-.2.5 0 1 .1 1.4.4z" fill="#4caf50" /><path d="M27.5 26.3L4.5 37.8c-.4.3-.9.4-1.4.4-.4 0-.8 0-1.1-.2l19-18z" fill="#f44336" /><path d="M34 20c0 1-.5 1.9-1.4 2.4l-5.1 3.9L21 20l6.5-6.3 5.1 3.9c.9.5 1.4 1.4 1.4 2.4z" fill="#ffc107" /></svg>
+              <span><small>حمل من</small>Google Play</span>
+            </a>
+          </div>
         </div>
         <svg class="app-arrow" viewBox="0 0 420 110" fill="none" aria-hidden="true">
           <path d="M405 66C330 82 230 84 175 74c-40-7-50-34-15-40 40-7 75 12 55 30-25 22-120 10-200-34" stroke="#1f3f8f" stroke-width="2.5" stroke-linecap="round" />
@@ -820,6 +826,7 @@ onMounted(() => {
 .flash-enter-active, .flash-leave-active { transition: opacity .6s ease; }
 .flash-enter-from, .flash-leave-to { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .flash-enter-active, .flash-leave-active { transition: none; } }
+.stores { display: flex; flex-wrap: wrap; gap: 12px; }
 .store {
   display: inline-flex; align-items: center; gap: 12px; background: #000; color: #fff; border-radius: 10px;
   padding: 10px 20px; direction: ltr;
@@ -844,6 +851,7 @@ onMounted(() => {
   .cards-grid { grid-template-columns: repeat(2, 1fr); }
   .app { grid-template-columns: 1fr; padding: 40px 28px 0; text-align: center; }
   .app-text p { margin-inline: auto; }
+  .stores { justify-content: center; }
   .app-arrow { display: none; }
 }
 @media (max-width: 720px) {
