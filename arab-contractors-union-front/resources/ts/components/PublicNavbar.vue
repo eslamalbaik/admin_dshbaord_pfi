@@ -237,7 +237,7 @@ onUnmounted(() => {
     </div>
     <!-- Navbar -->
     <nav class="pub-navbar">
-      <div class="pub-container"><div class="pub-nb-inner">
+      <div class="pub-container"><div class="pub-nb-inner" :class="{ 'has-account': !!localProfile }">
         <RouterLink to="/landing" class="pub-brand">
           <img src="/logo.png" alt="اتحاد المقاولين الفلسطينيين" class="pub-brand-logo" />
           <span class="pub-brand-name">اتحاد المقاولين الفلسطينيين<small>Palestinian Contractors Union</small></span>
@@ -417,6 +417,20 @@ a.pub-tb-item:hover { color: #fff; text-decoration: underline; }
   .pub-nav-link { font-size: .86rem !important; }
   .pub-nb-actions { gap: .55rem; }
   .pub-member-pill { padding: .45rem .75rem; font-size: .82rem; }
+}
+/* عضو مسجّل دخوله: بيضاف للهيدر (حالة العضوية + الإشعارات + الحساب) والحاوية ثابتة 1152px،
+   فما بيتّسع اسم الاتحاد مع القائمة على أي عرض، وإلا بتتداخل آخر عناصر القائمة مع زر العضوية */
+@media (min-width: 1101px) {
+  .pub-nb-inner.has-account .pub-brand-name { display: none; }
+  .pub-nb-inner.has-account .pub-nav-links { gap: 1.1rem; margin-inline-start: 1rem; }
+  .pub-nb-inner.has-account .pub-nb-actions { gap: .7rem; }
+  .pub-nb-inner.has-account .pub-member-expired { padding: .5rem .85rem; font-size: .85rem; }
+}
+@media (min-width: 1101px) and (max-width: 1250px) {
+  .pub-nb-inner.has-account .pub-nav-links { gap: .7rem; margin-inline-start: .5rem; }
+  .pub-nb-inner.has-account .pub-nav-link { font-size: .82rem !important; }
+  .pub-nb-inner.has-account .pub-nb-actions { gap: .4rem; }
+  .pub-nb-inner.has-account .pub-member-pill { padding: .4rem .65rem; font-size: .78rem; }
 }
 @media (max-width: 420px) {
   .pub-brand-name small { display: none; }
