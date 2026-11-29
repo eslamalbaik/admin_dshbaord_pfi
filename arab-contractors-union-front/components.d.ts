@@ -53,7 +53,6 @@ declare module 'vue' {
     PaymentActor: typeof import('./resources/ts/components/PaymentActor.vue')['default']
     PhoneInput: typeof import('./resources/ts/components/PhoneInput.vue')['default']
     ProductDescriptionEditor: typeof import('./resources/ts/@core/components/ProductDescriptionEditor.vue')['default']
-    PublicAssistant: typeof import('./resources/ts/components/PublicAssistant.vue')['default']
     PublicCommitteeGrid: typeof import('./resources/ts/components/PublicCommitteeGrid.vue')['default']
     PublicFooter: typeof import('./resources/ts/components/PublicFooter.vue')['default']
     PublicHqMap: typeof import('./resources/ts/components/PublicHqMap.vue')['default']
