@@ -55,6 +55,13 @@ class AccountPhoneLoginTest extends TestCase
         $this->login('0592860417')->assertOk();
     }
 
+    public function test_account_phone_in_arabic_digits_can_log_in(): void
+    {
+        $this->contractor('938_g', '592860421');
+
+        $this->login('٠٥٩٢٨٦٠٤٢١')->assertOk();
+    }
+
     public function test_wrong_password_with_account_phone_is_rejected(): void
     {
         $this->contractor('934_g', '592860418');
