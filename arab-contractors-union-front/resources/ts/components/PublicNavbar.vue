@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PublicSocialIcon from '@/components/PublicSocialIcon.vue'
 import { PUBLIC_SOCIAL_LINKS } from '@/utils/publicSocialLinks'
+import { isPageHidden } from '@/utils/hiddenPages'
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { Menu, X, ChevronDown, LayoutDashboard, User, LogOut, Bell, Mail, Phone, MapPin } from 'lucide-vue-next'
@@ -27,7 +28,7 @@ const mobileOpen = ref(false)
 const localProfile = ref<any>(null)
 
 
-const navLinks = [
+const allNavLinks = [
   { label: 'الرئيسية', href: '/landing' },
   {
     label: 'عن الاتحاد', href: '#',
@@ -60,6 +61,9 @@ const navLinks = [
   },
   { label: 'تواصل معنا', href: '/landing/contact-us' },
 ]
+
+// الصفحات المخفية على هالبيئة (VITE_HIDDEN_PAGES) ما بتظهر بالقائمة
+const navLinks = allNavLinks.map(l => l.children ? { ...l, children: l.children.filter(c => !isPageHidden(c.href)) } : l)
 
 // تاريخ انتهاء العضوية (آخر عضوية) — بيظهر بالهيدر لما تكون منتهية
 const membershipExpiry = computed(() => {
