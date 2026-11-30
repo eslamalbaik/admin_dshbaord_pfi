@@ -57,7 +57,7 @@ function fmt(d: string | null | undefined) {
   if (!d)
     return null
 
-  return new Date(d).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Gaza' })
+  return new Date(d).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Gaza' })
 }
 
 const steps = computed(() => {

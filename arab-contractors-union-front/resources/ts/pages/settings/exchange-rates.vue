@@ -73,7 +73,7 @@ const saveMutation = useMutation({
 const fmtDate = (d: string | null) => {
   if (!d)
     return '—'
-  return new Date(d).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })
+  return new Date(d).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' })
 }
 </script>
 

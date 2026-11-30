@@ -105,7 +105,7 @@ const { savedAt, restoredFromDraft, clearDraft } = useDraftAutoSave({
 })
 
 const savedAtLabel = computed(() => savedAt.value
-  ? new Date(savedAt.value).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' })
+  ? new Date(savedAt.value).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' })
   : '')
 
 // الإلغاء يمسح المرفق والمسودة أيضاً — وإلا عادت المسودة عند فتح الصفحة لاحقاً.
@@ -255,7 +255,7 @@ const statusIcon: Record<string, any> = {
 
 function fmtDate(d: string | null) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('ar-PS', { year: 'numeric', month: 'long', day: 'numeric' })
+  return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 onMounted(async () => {

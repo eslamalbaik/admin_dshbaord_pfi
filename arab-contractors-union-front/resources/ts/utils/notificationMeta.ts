@@ -128,5 +128,5 @@ export function relativeTimeAr(dateStr: string | null | undefined): string {
   if (days < 7)
     return `منذ ${days} يوم`
 
-  return date.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' })
+  return date.toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' })
 }

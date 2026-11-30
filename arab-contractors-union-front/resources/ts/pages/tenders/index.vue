@@ -48,7 +48,7 @@ const openDatePicker = (e: Event) => {
 
 const formatDeadline = (value: string | null | undefined) =>
   value
-    ? new Date(value).toLocaleString('ar-PS', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+    ? new Date(value).toLocaleString('ar-EG-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
     : '—'
 
 const deadlineRules = [
@@ -520,7 +520,7 @@ const runExport = async () => {
         t.title ?? '',
         t.issuing_entity ?? '',
         t.category ?? '',
-        t.published_at ? new Date(t.published_at).toLocaleDateString('ar-EG') : '',
+        t.published_at ? new Date(t.published_at).toLocaleDateString('ar-EG-u-nu-latn') : '',
         formatDeadline(t.deadline),
         getStatusLabel(t.status),
       ]),
@@ -711,7 +711,7 @@ onMounted(fetchCategories)
         </template>
 
         <template #item.published_at="{ item }">
-          {{ item.published_at ? new Date(item.published_at).toLocaleDateString('ar-PS') : '—' }}
+          {{ item.published_at ? new Date(item.published_at).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}
         </template>
 
         <template #item.deadline="{ item }">
@@ -1273,7 +1273,7 @@ onMounted(fetchCategories)
             </VCol>
             <VCol cols="6" md="4">
               <span class="text-caption text-medium-emphasis d-block" style="font-family:Cairo,sans-serif">تاريخ النشر</span>
-              <span style="font-family:Cairo,sans-serif">{{ viewingItem.published_at ? new Date(viewingItem.published_at).toLocaleDateString('ar-PS') : '—' }}</span>
+              <span style="font-family:Cairo,sans-serif">{{ viewingItem.published_at ? new Date(viewingItem.published_at).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}</span>
             </VCol>
           </VRow>
 

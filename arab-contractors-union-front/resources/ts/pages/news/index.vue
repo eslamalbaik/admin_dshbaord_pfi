@@ -289,7 +289,7 @@ const showViewExcerpt = computed(() => {
 })
 
 const formatLongDate = (d?: string | null) =>
-  d ? new Date(d).toLocaleDateString('ar-PS', { year: 'numeric', month: 'long', day: 'numeric' }) : ''
+  d ? new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }) : ''
 
 const viewStatus = computed(() => {
   const item = viewingItem.value
@@ -461,7 +461,7 @@ const deleteNews = async () => {
         </template>
 
         <template #item.published_at="{ item }">
-          {{ item.published_at ? new Date(item.published_at).toLocaleDateString('ar-PS') : '—' }}
+          {{ item.published_at ? new Date(item.published_at).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}
         </template>
 
         <template #item.is_published="{ item }">

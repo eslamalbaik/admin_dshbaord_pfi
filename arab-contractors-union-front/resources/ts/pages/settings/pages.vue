@@ -126,7 +126,7 @@ function publicUrl(slug: string) {
                 {{ p.is_published ? 'منشورة' : 'مسودة' }}
               </VChip>
             </td>
-            <td>{{ p.updated_at ? new Date(p.updated_at).toLocaleDateString('ar-EG') : '—' }}</td>
+            <td>{{ p.updated_at ? new Date(p.updated_at).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}</td>
             <td class="text-end">
               <VBtn v-if="$can('settings.pages', 'update')" icon="tabler-edit" size="small" variant="text" @click="openEdit(p)" />
               <VBtn v-if="$can('settings.pages', 'delete')"

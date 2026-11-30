@@ -131,7 +131,7 @@ onMounted(fetchRequests)
         </template>
 
         <template #item.created_at="{ item }">
-          {{ item.created_at ? new Date(item.created_at).toLocaleDateString('ar-PS') : '—' }}
+          {{ item.created_at ? new Date(item.created_at).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}
         </template>
 
         <template #item.documents="{ item }">

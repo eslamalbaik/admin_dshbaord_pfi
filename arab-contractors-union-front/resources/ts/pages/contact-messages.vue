@@ -48,7 +48,7 @@ watch(items, list => {
   }
 })
 
-const fmt = (d: string) => new Date(d).toLocaleString('ar-EG')
+const fmt = (d: string) => new Date(d).toLocaleString('ar-EG-u-nu-latn')
 </script>
 
 <template>

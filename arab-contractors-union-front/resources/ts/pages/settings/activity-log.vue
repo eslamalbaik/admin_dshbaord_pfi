@@ -281,7 +281,7 @@ onMounted(() => {
   fetchFinancialSummary()
 })
 
-const formatDate = (v: string) => v ? new Date(v).toLocaleString('ar-PS', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'
+const formatDate = (v: string) => v ? new Date(v).toLocaleString('ar-EG-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'
 
 const headers = [
   { title: 'الإجراء', key: 'action' },

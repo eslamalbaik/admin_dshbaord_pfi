@@ -27,7 +27,7 @@ const BASE = import.meta.env.VITE_API_BASE_URL ?? ''
 
 function fmtDate(d: string | null | undefined) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('ar-PS', { year: 'numeric', month: 'long', day: 'numeric' })
+  return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 onMounted(async () => {

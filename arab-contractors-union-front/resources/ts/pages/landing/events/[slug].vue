@@ -45,14 +45,14 @@ const eventFormatLabels: Record<string, string> = {
 }
 
 function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('ar-PS', {
+  return new Date(dateStr).toLocaleDateString('ar-EG-u-nu-latn', {
     year: 'numeric', month: 'long', day: 'numeric',
     weekday: 'long',
   })
 }
 
 function formatEventDateTime(dateStr: string): string {
-  return new Date(dateStr).toLocaleString('ar-PS', {
+  return new Date(dateStr).toLocaleString('ar-EG-u-nu-latn', {
     year: 'numeric', month: 'long', day: 'numeric',
     hour: 'numeric', minute: '2-digit', hour12: true,
   })

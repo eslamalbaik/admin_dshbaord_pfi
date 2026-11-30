@@ -24,7 +24,7 @@ const lastUpdated = computed(() => {
   const times = sections.value.map(x => (x.updated_at ? new Date(x.updated_at).getTime() : 0)).filter(Boolean)
   if (!times.length) return ''
 
-  return new Date(Math.max(...times)).toLocaleDateString('ar-PS', { year: 'numeric', month: 'long', day: 'numeric' })
+  return new Date(Math.max(...times)).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })
 })
 </script>
 

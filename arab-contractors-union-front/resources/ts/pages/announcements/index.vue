@@ -355,7 +355,7 @@ const deleteAnnouncement = async () => {
         </template>
 
         <template #item.published_at="{ item }">
-          {{ item.published_at ? new Date(item.published_at).toLocaleDateString('ar-PS') : '—' }}
+          {{ item.published_at ? new Date(item.published_at).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}
         </template>
 
         <template #item.is_published="{ item }">
@@ -537,11 +537,11 @@ const deleteAnnouncement = async () => {
             </VCol>
             <VCol cols="6" md="4">
               <span class="text-caption text-medium-emphasis d-block" style="font-family:Cairo,sans-serif">تاريخ النشر</span>
-              <span style="font-family:Cairo,sans-serif">{{ viewingItem.published_at ? new Date(viewingItem.published_at).toLocaleDateString('ar-PS') : '—' }}</span>
+              <span style="font-family:Cairo,sans-serif">{{ viewingItem.published_at ? new Date(viewingItem.published_at).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}</span>
             </VCol>
             <VCol v-if="viewingItem.expires_at" cols="6" md="4">
               <span class="text-caption text-medium-emphasis d-block" style="font-family:Cairo,sans-serif">تاريخ الانتهاء</span>
-              <span style="font-family:Cairo,sans-serif">{{ new Date(viewingItem.expires_at).toLocaleDateString('ar-PS') }}</span>
+              <span style="font-family:Cairo,sans-serif">{{ new Date(viewingItem.expires_at).toLocaleDateString('ar-EG-u-nu-latn') }}</span>
             </VCol>
           </VRow>
 

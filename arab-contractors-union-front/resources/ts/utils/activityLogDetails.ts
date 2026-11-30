@@ -282,7 +282,7 @@ export const formatDateTime = (v: string) => {
   if (Number.isNaN(d.getTime()))
     return v
 
-  return d.toLocaleString('ar-PS', hasTime
+  return d.toLocaleString('ar-EG-u-nu-latn', hasTime
     ? { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }
     : { year: 'numeric', month: '2-digit', day: '2-digit' })
 }

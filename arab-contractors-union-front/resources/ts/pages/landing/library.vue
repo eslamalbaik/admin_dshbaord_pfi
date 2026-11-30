@@ -15,7 +15,7 @@ const activeType = ref('all')
 const types = computed(() => [{ key: 'all', label: 'الكل' }, ...categories.value.map(c => ({ key: c.value, label: c.label }))])
 
 const palette = ['#1a237e', '#c62828', '#2e7d32', '#e65100', '#6a1b9a', '#00695c', '#0277bd', '#ad1457']
-const dateFmt = new Intl.DateTimeFormat('ar', { month: 'long', year: 'numeric' })
+const dateFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' })
 
 const filteredFiles = computed(() => {
   const q = searchQ.value.trim()
