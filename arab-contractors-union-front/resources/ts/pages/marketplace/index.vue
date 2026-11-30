@@ -512,7 +512,7 @@ const setPrimary = async (img: any) => {
                 prepend-icon="tabler-calendar-time"
                 style="font-family:Cairo,sans-serif"
               >
-                مجدولة {{ new Date(item.published_at).toLocaleDateString('ar-PS') }}
+                مجدولة {{ new Date(item.published_at).toLocaleDateString('ar-EG-u-nu-latn') }}
               </VChip>
             </td>
             <!-- Actions -->

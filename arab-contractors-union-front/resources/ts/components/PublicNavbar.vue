@@ -101,6 +101,20 @@ function placeBar() {
   bar.value = { x: el.offsetLeft, w: el.offsetWidth, show: true, anim: wasShown }
 }
 watch(barLabel, () => nextTick(placeBar))
+
+// الحاوية ثابتة 1152px، فعرض القائمة بيعتمد على الخط ومقاسه بكل متصفح (Edge غير Chrome، تكبير ويندوز، حجم الخط).
+// بدل ما نخمّن breakpoints: نقيس، ولو القائمة أعرض من مكانها بنخفي اسم الاتحاد ونضغط المسافات
+const navInner = ref<HTMLElement | null>(null)
+const navTight = ref(false)
+function fitNav() {
+  navTight.value = false
+  nextTick(() => {
+    const links = navInner.value?.querySelector<HTMLElement>('.pub-nav-links')
+    if (links && links.offsetParent && links.scrollWidth > links.clientWidth + 1) navTight.value = true
+    nextTick(placeBar)
+  })
+}
+watch(localProfile, fitNav)
 function closeDropdowns() { openDropdown.value = null; showUserMenu.value = false; showNotifDropdown.value = false }
 
 // the white bar sticks to the top; a stronger shadow once the page has scrolled under it
@@ -108,15 +122,15 @@ const scrolled = ref(false)
 function onScroll() { scrolled.value = window.scrollY > 40 }
 
 onMounted(() => {
-  nextTick(placeBar)
-  window.addEventListener('resize', placeBar)
-  document.fonts?.ready.then(placeBar)
+  fitNav()
+  window.addEventListener('resize', fitNav)
+  document.fonts?.ready.then(fitNav)
   document.addEventListener('click', closeDropdowns)
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
 })
 onUnmounted(() => {
-  window.removeEventListener('resize', placeBar)
+  window.removeEventListener('resize', fitNav)
   document.removeEventListener('click', closeDropdowns)
   window.removeEventListener('scroll', onScroll)
 })
@@ -178,7 +192,7 @@ function toggleNotifDropdown() {
 }
 
 function fmtNotifTime(d: string) {
-  return new Date(d).toLocaleDateString('ar-PS', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
 
 async function markNotificationRead(n: AppNotification) {
@@ -237,7 +251,7 @@ onUnmounted(() => {
     </div>
     <!-- Navbar -->
     <nav class="pub-navbar">
-      <div class="pub-container"><div class="pub-nb-inner" :class="{ 'has-account': !!localProfile }">
+      <div class="pub-container"><div ref="navInner" class="pub-nb-inner" :class="{ 'has-account': !!localProfile, 'is-tight': navTight }">
         <RouterLink to="/landing" class="pub-brand">
           <img src="/logo.png" alt="اتحاد المقاولين الفلسطينيين" class="pub-brand-logo" />
           <span class="pub-brand-name">اتحاد المقاولين الفلسطينيين<small>Palestinian Contractors Union</small></span>
@@ -431,6 +445,10 @@ a.pub-tb-item:hover { color: #fff; text-decoration: underline; }
   .pub-nb-inner.has-account .pub-nav-link { font-size: .82rem !important; }
   .pub-nb-inner.has-account .pub-nb-actions { gap: .4rem; }
   .pub-nb-inner.has-account .pub-member-pill { padding: .4rem .65rem; font-size: .78rem; }
+}
+/* fitNav() لقى القائمة أعرض من مكانها (مثلاً "تواصل معنا" تحت زر "دخول المقاول") */
+@media (min-width: 1101px) {
+  .pub-nb-inner.is-tight .pub-brand-name { display: none; }
 }
 @media (max-width: 420px) {
   .pub-brand-name small { display: none; }

@@ -48,7 +48,7 @@ function firstFile(v: File | File[] | null | undefined): File | null {
 }
 
 function fmtDateTime(d: string | null) {
-  return d ? new Date(d).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '—'
+  return d ? new Date(d).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' }) : '—'
 }
 
 // ─── عرض إيصال الدفعة داخل الموقع (popup) بدل فتحه بتبويب جديد ───
@@ -360,7 +360,7 @@ const addMutation = useMutation({
 const currencySymbol: Record<string, string> = { JOD: 'د.أ', ILS: '₪', USD: '$' }
 
 function fmtDate(d: string | null) {
-  return d ? new Date(d).toLocaleDateString('ar-EG') : '—'
+  return d ? new Date(d).toLocaleDateString('ar-EG-u-nu-latn') : '—'
 }
 
 // ─── عرض الصفحة: ملخص، تنسيقات، موبايل ───
@@ -433,7 +433,7 @@ function fmtMoney(v: string | number | null | undefined) {
 }
 
 function fmtTime(d: string | null) {
-  return d ? new Date(d).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : ''
+  return d ? new Date(d).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' }) : ''
 }
 
 function initial(name: string | null) {

@@ -189,13 +189,13 @@ function resetFilters() {
 
 function fmtDate(d: string | null) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('ar-EG')
+  return new Date(d).toLocaleDateString('ar-EG-u-nu-latn')
 }
 
 // تاريخ بأرقام لاتينية وأسماء أشهر عربية، مثل: 25 نوفمبر 2025
 function fmtLongDate(d: string | null) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
+  return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 // الوقت يظهر فقط لو الـ deadline يحمل وقتاً فعلياً (غير منتصف الليل)
@@ -203,7 +203,7 @@ function fmtTime(d: string | null) {
   if (!d || !/[T ]\d{2}:\d{2}/.test(d)) return ''
   const dt = new Date(d)
   if (Number.isNaN(dt.getTime()) || (dt.getHours() === 0 && dt.getMinutes() === 0)) return ''
-  return dt.toLocaleTimeString('ar-u-nu-latn', { hour: '2-digit', minute: '2-digit', hour12: true })
+  return dt.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit', hour12: true })
 }
 
 // أرقام الصفحات: كلها لو قليلة، وإلا نافذة حول الصفحة الحالية مع نقاط

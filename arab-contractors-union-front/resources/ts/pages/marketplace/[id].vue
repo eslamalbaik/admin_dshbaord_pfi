@@ -55,7 +55,7 @@ const contractTypeLabel: Record<string, string> = {
 
 const isScheduled = computed(() => !!item.value?.published_at && new Date(item.value.published_at) > new Date())
 
-const formatDate = (value?: string | null) => value ? new Date(value).toLocaleDateString('ar-PS') : '—'
+const formatDate = (value?: string | null) => value ? new Date(value).toLocaleDateString('ar-EG-u-nu-latn') : '—'
 
 // سبب عدم ظهور الآلية بالسوق حالياً (إن وجد) — يوضّح للمشرف ليش ما بيشوفها المقاولين
 const hiddenReason = computed(() => {

@@ -146,7 +146,7 @@ const typeLabel = computed(() =>
 const viewUrl = computed(() =>
   (isEn.value && result.value?.certificate_url_en) || result.value?.certificate_url || null)
 
-const locale = computed(() => (isEn.value ? 'en-GB' : 'ar-PS-u-nu-latn'))
+const locale = computed(() => (isEn.value ? 'en-GB' : 'ar-EG-u-nu-latn'))
 
 const daysLeft = computed(() => {
   const until = result.value?.valid_until
@@ -240,7 +240,8 @@ onMounted(() => {
           <span>/</span>
           <span>{{ t.crumb }}</span>
         </nav>
-        <button type="button" class="vp-lang" @click="toggleLang">
+        <!-- ما في زر "English" بالصفحة العربية؛ الإنجليزي بيفتح فقط من رمز QR بالشهادة الإنجليزية (?lang=en)، ومنه بيرجع للعربي -->
+        <button v-if="isEn" type="button" class="vp-lang" @click="toggleLang">
           <Languages :size="16" /> {{ t.switchLang }}
         </button>
         <div class="vp-hero-badge"><ShieldCheck :size="16" /> {{ t.badge }}</div>

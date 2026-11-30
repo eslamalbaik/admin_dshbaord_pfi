@@ -39,7 +39,7 @@ const latest = ref<LatestItem[]>([])
 const searchText = ref('')
 const router = useRouter()
 function goSearch() { router.push({ path: '/landing/news', query: searchText.value.trim() ? { search: searchText.value.trim() } : {} }) }
-function shortDate(d: string) { return new Date(d).toLocaleDateString('ar-PS', { year: 'numeric', month: 'long', day: 'numeric' }) }
+function shortDate(d: string) { return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' }) }
 
 const news = ref<NewsDetail | null>(null)
 
@@ -88,7 +88,7 @@ const isLoading = ref(true)
 const notFound = ref(false)
 
 function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('ar-PS', {
+  return new Date(dateStr).toLocaleDateString('ar-EG-u-nu-latn', {
     year: 'numeric', month: 'long', day: 'numeric',
     weekday: 'long',
   })

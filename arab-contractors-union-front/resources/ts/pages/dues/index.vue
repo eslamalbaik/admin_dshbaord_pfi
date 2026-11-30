@@ -1141,7 +1141,7 @@ watch(criteriaForm, () => criteriaPreview.value = null, { deep: true })
                             {{ p.status_label }}
                           </VChip>
                         </td>
-                        <td>{{ p.created_at ? new Date(p.created_at).toLocaleDateString('ar-PS') : '—' }}</td>
+                        <td>{{ p.created_at ? new Date(p.created_at).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}</td>
                       </tr>
                     </tbody>
                   </VTable>

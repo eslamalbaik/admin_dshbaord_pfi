@@ -53,7 +53,7 @@ function selectCategory(v: string) {
 }
 
 function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('ar-PS', {
+  return new Date(dateStr).toLocaleDateString('ar-EG-u-nu-latn', {
     year: 'numeric', month: 'long', day: 'numeric',
   })
 }

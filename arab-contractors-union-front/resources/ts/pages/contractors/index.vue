@@ -148,7 +148,7 @@ const exportContractors = async () => {
         c.email ?? '',
         c.city ?? '',
         getStatusLabel(c.membership_status ?? c.status),
-        c.created_at ? new Date(c.created_at).toLocaleDateString('ar-EG') : '',
+        c.created_at ? new Date(c.created_at).toLocaleDateString('ar-EG-u-nu-latn') : '',
       ]),
     ]
 
@@ -664,7 +664,7 @@ const documentUrl = (key: string) => detailsTarget.value?.[`${key}_url`] ?? deta
         </template>
 
         <template #item.created_at="{ item }">
-          {{ item.created_at ? new Date(item.created_at).toLocaleDateString('ar-PS') : '—' }}
+          {{ item.created_at ? new Date(item.created_at).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}
         </template>
 
         <template #item.actions="{ item }">

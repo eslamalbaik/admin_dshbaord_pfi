@@ -19,7 +19,7 @@ const sourceLabel = (source?: string) => (source ? sourceLabels[source] ?? sourc
 const formatTime = (dateStr?: string) => {
   if (!dateStr)
     return ''
-  return new Date(dateStr).toLocaleString(undefined, {
+  return new Date(dateStr).toLocaleString('ar-EG-u-nu-latn', {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',

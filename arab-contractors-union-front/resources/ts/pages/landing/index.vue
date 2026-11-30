@@ -23,6 +23,8 @@ const route = useRoute()
 // ─── فيديو "كيف تسجل دخولك" (نافذة منبثقة) ──────────────────────────────────
 // الرابط اللي بينسخه الزائر /landing?video=login بيفتح الصفحة والنافذة مفتوحة
 const loginVideoOpen = ref(route.query.video === 'login')
+// مدة public/videos/login-guide.mp4 (78.7 ثانية) — ثابتة بدل قراءتها من الفيديو عشان ما نحمّل بياناته بكل زيارة. حدّثها لو تغيّر الفيديو
+const LOGIN_GUIDE_DURATION = '1:18'
 watch(() => route.query.video, v => { if (v === 'login') loginVideoOpen.value = true })
 watch(loginVideoOpen, open => {
   if (!open && route.query.video) {
@@ -242,10 +244,12 @@ async function loadTenders() {
     const r = await api.get('/api/v1/tenders-public', { params: { status: 'open', per_page: 6 } })
     let items = (r.data.items ?? []).filter((t: any) => t.deadline)
 
-    // ما في عطاءات مفتوحة: آخر العطاءات (أي حالة) بدل البطاقات النموذجية
-    if (!items.length) {
+    // عطاءات مفتوحة أقل من 6: نكمّل بآخر العطاءات (أي حالة) بدون تكرار، بدل البطاقات النموذجية
+    if (items.length < 6) {
       const latest = await api.get('/api/v1/tenders-public', { params: { per_page: 6, sort: 'latest' } })
-      items = (latest.data.items ?? []).filter((t: any) => t.deadline)
+      const seen = new Set(items.map((t: any) => t.id))
+      const extra = (latest.data.items ?? []).filter((t: any) => t.deadline && !seen.has(t.id))
+      items = [...items, ...extra].slice(0, 6)
     }
     if (items.length) {
       tenders.value = items.map((t: any) => ({
@@ -485,7 +489,7 @@ onMounted(() => {
               <svg width="26" height="30" viewBox="0 0 384 512" aria-hidden="true"><path fill="#fff" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" /></svg>
               <span><small>حمل من</small>App Store</span>
             </a>
-            <a href="#" class="store" aria-label="Google Play">
+            <a href="https://play.google.com/store/apps/details?id=com.pcuorg.pcu_app" class="store" target="_blank" rel="noopener noreferrer" aria-label="Google Play">
               <svg width="28" height="30" viewBox="0 0 36 40" aria-hidden="true"><path d="M2 2l19 18L2 38c-.8-.4-1.2-1.2-1.2-2.2V4.2C.8 3.2 1.2 2.4 2 2z" fill="#2196f3" /><path d="M27.5 13.7L21 20 2 2c.3-.2.7-.2 1.1-.2.5 0 1 .1 1.4.4z" fill="#4caf50" /><path d="M27.5 26.3L4.5 37.8c-.4.3-.9.4-1.4.4-.4 0-.8 0-1.1-.2l19-18z" fill="#f44336" /><path d="M34 20c0 1-.5 1.9-1.4 2.4l-5.1 3.9L21 20l6.5-6.3 5.1 3.9c.9.5 1.4 1.4 1.4 2.4z" fill="#ffc107" /></svg>
               <span><small>حمل من</small>Google Play</span>
             </a>
@@ -508,13 +512,11 @@ onMounted(() => {
           <span class="eyebrow"><i />دليل المقاول</span>
           <h2 class="heading">كيف تسجل دخولك <span class="underlined navy">للتطبيق؟</span></h2>
           <p>شاهد الفيديو الإرشادي القصير، وتعرّف على خطوات تفعيل حسابك وتسجيل الدخول إلى تطبيق اتحاد المقاولين الفلسطينيين.</p>
-          <button type="button" class="guide-btn" @click="loginVideoOpen = true">
-            <Play :size="16" fill="currentColor" /> شاهد الفيديو
-          </button>
         </div>
-        <button type="button" class="guide-poster" aria-label="تشغيل فيديو كيف تسجل دخولك" @click="loginVideoOpen = true">
+        <button type="button" class="guide-poster" :aria-label="`تشغيل فيديو كيف تسجل دخولك، مدته ${LOGIN_GUIDE_DURATION}`" @click="loginVideoOpen = true">
           <img src="/videos/login-guide-poster.jpg" alt="" loading="lazy">
           <span class="guide-play"><Play :size="30" fill="currentColor" /></span>
+          <span class="guide-duration" aria-hidden="true"><Clock :size="14" />{{ LOGIN_GUIDE_DURATION }}</span>
         </button>
       </section>
     </div>
@@ -635,15 +637,17 @@ onMounted(() => {
 /* ══ PARTNERS ══ */
 .guide-wrap { padding-bottom: 88px; }
 .guide { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; background: #f4f5fd; border: 1px solid #e3e7f5; border-radius: 28px; padding: 40px 48px; }
-.guide-text p { color: var(--muted); font-size: 16px; line-height: 1.9; margin: 18px 0 24px; }
-.guide-btn { display: inline-flex; align-items: center; gap: 10px; background: var(--navy); color: #fff; border: 0; border-radius: 999px; padding: 13px 28px; font: inherit; font-weight: 800; cursor: pointer; transition: transform .2s, background .2s; }
-.guide-btn:hover { background: #0a0a9a; transform: translateY(-2px); }
+.guide-text p { color: var(--muted); font-size: 16px; line-height: 1.9; margin: 18px 0 0; }
 .guide-poster { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 20px; overflow: hidden; cursor: pointer; background: #0d1b4b; box-shadow: 0 18px 40px rgba(13, 27, 75, .25); }
 .guide-poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
 .guide-poster:hover img { transform: scale(1.04); }
 .guide-play { position: absolute; top: 50%; left: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: rgba(255, 255, 255, .95); color: var(--navy); display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); transition: transform .2s; }
 .guide-play svg { margin-inline-start: -3px; }
 .guide-poster:hover .guide-play { transform: scale(1.1); }
+.guide-duration {
+  position: absolute; bottom: 14px; left: 14px; display: inline-flex; align-items: center; gap: 6px; direction: ltr;
+  background: rgba(0, 0, 0, .72); color: #fff; border-radius: 8px; padding: 5px 10px; font-size: 14px; font-weight: 700; line-height: 1;
+}
 @media (max-width: 860px) { .guide { grid-template-columns: 1fr; padding: 28px 20px; gap: 24px; } .guide-wrap { padding-bottom: 56px; } }
 .partners-wrap { padding-bottom: 72px; }
 .partners {

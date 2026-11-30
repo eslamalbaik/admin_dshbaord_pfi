@@ -645,7 +645,7 @@ const contractTypeOptions = [
           <p class="text-body-2 text-medium-emphasis mb-0" style="font-family:Cairo,sans-serif">
             {{ createdItem?.name }}
             <template v-if="createdItem?.published_at && new Date(createdItem.published_at) > new Date()">
-              — مجدولة للنشر بتاريخ {{ new Date(createdItem.published_at).toLocaleDateString('ar-PS') }}
+              — مجدولة للنشر بتاريخ {{ new Date(createdItem.published_at).toLocaleDateString('ar-EG-u-nu-latn') }}
             </template>
           </p>
         </VCardText>

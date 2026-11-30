@@ -324,7 +324,7 @@ function exportCsv() {
 // ─── Helpers ───
 function fmtDate(d: string | null) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' })
+  return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 const contractorStatusColor: Record<string, string> = {

@@ -555,7 +555,7 @@ onMounted(async () => {
 // ─── Helpers ───
 function fmtDate(d: string | null) {
   if (!d) return '—'
-  return new Date(d).toLocaleDateString('ar-PS', { year: 'numeric', month: 'long', day: 'numeric' })
+  return new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 function fmtMoney(v: string | number | null) {
   if (!v) return '—'
@@ -1265,8 +1265,8 @@ async function deleteTenderDocument(id: number) {
                   <span v-if="t.closing_soon" class="tender-closing-badge">ينتهي قريباً</span>
                 </h4>
                 <div class="fc-meta">
-                  <span><CalendarDays :size="14"/> نُشر: {{ t.published_at ? new Date(t.published_at).toLocaleDateString('ar-EG') : '—' }}</span>
-                  <span><CalendarDays :size="14"/> إغلاق: {{ t.deadline ? new Date(t.deadline).toLocaleDateString('ar-EG') : '—' }}</span>
+                  <span><CalendarDays :size="14"/> نُشر: {{ t.published_at ? new Date(t.published_at).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}</span>
+                  <span><CalendarDays :size="14"/> إغلاق: {{ t.deadline ? new Date(t.deadline).toLocaleDateString('ar-EG-u-nu-latn') : '—' }}</span>
                   <span v-if="t.attachments?.length"><Paperclip :size="14"/> {{ t.attachments.length }} مرفق</span>
                 </div>
               </a>
@@ -1282,7 +1282,7 @@ async function deleteTenderDocument(id: number) {
               <RouterLink v-for="n in latestNews" :key="n.id" :to="`/landing/news/${n.slug}`" class="feed-card">
                 <h4>{{ n.title }}</h4>
                 <div class="fc-meta">
-                  <span><CalendarDays :size="14"/> {{ n.published_at ? new Date(n.published_at).toLocaleDateString('ar-EG') : '' }}</span>
+                  <span><CalendarDays :size="14"/> {{ n.published_at ? new Date(n.published_at).toLocaleDateString('ar-EG-u-nu-latn') : '' }}</span>
                 </div>
               </RouterLink>
             </div>

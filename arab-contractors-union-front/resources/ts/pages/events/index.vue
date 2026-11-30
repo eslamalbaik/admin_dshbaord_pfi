@@ -303,7 +303,7 @@ const statusOf = (item: any) => {
   if (!item.is_published)
     return { label: 'مسودة', color: 'secondary' }
   if (item.published_at && new Date(item.published_at) > new Date())
-    return { label: `مجدولة ${new Date(item.published_at).toLocaleDateString('ar-PS')}`, color: 'warning' }
+    return { label: `مجدولة ${new Date(item.published_at).toLocaleDateString('ar-EG-u-nu-latn')}`, color: 'warning' }
 
   return { label: 'منشور', color: 'success' }
 }
@@ -460,7 +460,7 @@ const exportAttendees = () => {
       a.name ?? '',
       a.membership_number ?? '',
       a.phone ?? '',
-      a.registered_at ? new Date(a.registered_at).toLocaleString('ar-PS') : '',
+      a.registered_at ? new Date(a.registered_at).toLocaleString('ar-EG-u-nu-latn') : '',
     ]),
   ]
 
@@ -557,7 +557,7 @@ const deleteEvent = async () => {
         </template>
 
         <template #item.event_date="{ item }">
-          {{ item.event_date ? new Date(item.event_date).toLocaleString('ar-PS', { dateStyle: 'medium', timeStyle: 'short' }) : '—' }}
+          {{ item.event_date ? new Date(item.event_date).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }) : '—' }}
         </template>
 
         <template #item.event_location="{ item }">
@@ -878,7 +878,7 @@ const deleteEvent = async () => {
           <VRow dense class="mb-3">
             <VCol cols="6" md="4">
               <span class="text-caption text-medium-emphasis d-block" style="font-family:Cairo,sans-serif">موعد الفعالية</span>
-              <span style="font-family:Cairo,sans-serif">{{ viewingItem.event_date ? new Date(viewingItem.event_date).toLocaleString('ar-PS', { dateStyle: 'medium', timeStyle: 'short' }) : '—' }}</span>
+              <span style="font-family:Cairo,sans-serif">{{ viewingItem.event_date ? new Date(viewingItem.event_date).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }) : '—' }}</span>
             </VCol>
             <VCol cols="6" md="4">
               <span class="text-caption text-medium-emphasis d-block" style="font-family:Cairo,sans-serif">المكان</span>
@@ -991,7 +991,7 @@ const deleteEvent = async () => {
               <span v-else>—</span>
             </template>
             <template #item.registered_at="{ item }">
-              {{ item.registered_at ? new Date(item.registered_at).toLocaleString('ar-PS', { dateStyle: 'medium', timeStyle: 'short' }) : '—' }}
+              {{ item.registered_at ? new Date(item.registered_at).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }) : '—' }}
             </template>
           </VDataTable>
         </VCardText>
