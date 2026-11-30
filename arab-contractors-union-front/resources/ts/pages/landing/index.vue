@@ -9,7 +9,7 @@ import LandingStats from '@/components/LandingStats.vue'
 import { MotionDirective } from '@vueuse/motion'
 import { vHoverCard } from '@/utils/hoverCard'
 import {
-  ArrowLeft, BadgeCheck, Bookmark, Building2, CalendarDays, ChevronLeft, ChevronRight, Clock,
+  ArrowLeft, BadgeCheck, Building2, CalendarDays, ChevronLeft, ChevronRight, Clock,
   FileText, Hourglass, Loader2, MapPin, Play, Search, SearchX, ShieldCheck, UserCheck, UserRound,
 } from 'lucide-vue-next'
 
@@ -20,7 +20,7 @@ definePage({
 const router = useRouter()
 const route = useRoute()
 
-// ─── فيديو "كيف تسجل دخولك" (نافذة منبثقة) ──────────────────────────────────
+// ─── فيديو "كيف تفعّل حسابك على التطبيق" (نافذة منبثقة) ──────────────────────────────────
 // الرابط اللي بينسخه الزائر /landing?video=login بيفتح الصفحة والنافذة مفتوحة
 const loginVideoOpen = ref(route.query.video === 'login')
 // مدة public/videos/login-guide.mp4 (78.7 ثانية) — ثابتة بدل قراءتها من الفيديو عشان ما نحمّل بياناته بكل زيارة. حدّثها لو تغيّر الفيديو
@@ -51,10 +51,11 @@ const vEnter = MotionDirective({
 
 // ─── Partners strip ──────────────────────────────────────────────────────────
 const partners: { logo: string; label: string; url?: string }[] = [
-  { logo: '/images/partners/ministry-public-works.png', label: 'وزارة الأشغال العامة والإسكان' },
-  { logo: '/images/partners/engineers-association.png', label: 'نقابة المهندسين - فرع غزة' },
-  { logo: '/images/partners/palestinian-housing-council.png', label: 'المجلس الفلسطيني للإسكان' },
-  { logo: '/images/partners/gaza-chamber-commerce.png', label: 'غرفة تجارة وصناعة محافظة غزة' },
+  { logo: '/images/partners/ministry-public-works.png', label: 'وزارة الأشغال العامة والإسكان', url: 'https://www.mopwh.ps' },
+  // موقع النقابة enggaza.ps بيرجّع 403 (2026-11-30)، فبنربط صفحتها الرسمية على فيسبوك
+  { logo: '/images/partners/engineers-association.png', label: 'نقابة المهندسين - فرع غزة', url: 'https://www.facebook.com/eng.gaza/' },
+  { logo: '/images/partners/palestinian-housing-council.png', label: 'المجلس الفلسطيني للإسكان', url: 'https://www.phc-pal.org' },
+  { logo: '/images/partners/gaza-chamber-commerce.png', label: 'غرفة تجارة وصناعة محافظة غزة', url: 'https://www.gazacham.ps' },
   { logo: '/images/partners/undp.png', label: 'برنامج الأمم المتحدة الإنمائي UNDP', url: 'https://www.undp.org' },
 ]
 
@@ -361,7 +362,6 @@ onMounted(() => {
               <span v-if="t.closed" class="status status-closed"><i />مغلق</span>
               <span v-else-if="t.closingSoon" class="status status-soon"><Hourglass :size="13" /> قريب الاغلاق</span>
               <span v-else class="status status-open"><i />مفتوح لتقديم</span>
-              <button class="bookmark" aria-label="حفظ العطاء" @click.stop="router.push('/contractor/login')"><Bookmark :size="20" /></button>
               <span class="tender-cat">{{ t.category }}</span>
             </div>
             <div class="tender-body">
@@ -510,10 +510,10 @@ onMounted(() => {
       <section v-reveal class="guide">
         <div class="guide-text">
           <span class="eyebrow"><i />دليل المقاول</span>
-          <h2 class="heading">كيف تسجل دخولك <span class="underlined navy">للتطبيق؟</span></h2>
+          <h2 class="heading">كيف تفعّل حسابك <span class="underlined navy">على التطبيق؟</span></h2>
           <p>شاهد الفيديو الإرشادي القصير، وتعرّف على خطوات تفعيل حسابك وتسجيل الدخول إلى تطبيق اتحاد المقاولين الفلسطينيين.</p>
         </div>
-        <button type="button" class="guide-poster" :aria-label="`تشغيل فيديو كيف تسجل دخولك، مدته ${LOGIN_GUIDE_DURATION}`" @click="loginVideoOpen = true">
+        <button type="button" class="guide-poster" :aria-label="`تشغيل فيديو كيف تفعّل حسابك على التطبيق، مدته ${LOGIN_GUIDE_DURATION}`" @click="loginVideoOpen = true">
           <img src="/videos/login-guide-poster.jpg" alt="" loading="lazy">
           <span class="guide-play"><Play :size="30" fill="currentColor" /></span>
           <span class="guide-duration" aria-hidden="true"><Clock :size="14" />{{ LOGIN_GUIDE_DURATION }}</span>
@@ -714,10 +714,6 @@ onMounted(() => {
 .status-open { background: #1b9e5a; }
 .status-soon { background: var(--orange); }
 .status-closed { background: #6b7280; }
-.bookmark {
-  position: absolute; top: 24px; left: 16px; z-index: 1; width: 44px; height: 44px; border-radius: 8px; border: none;
-  background: #fff; color: var(--navy); display: grid; place-items: center; cursor: pointer;
-}
 .tender-cat {
   position: absolute; bottom: 24px; right: 16px; z-index: 1; color: var(--orange); font-weight: 800; font-size: 15px;
   background: rgba(0, 0, 0, .3); border-radius: 6px; padding: 4px 12px;
