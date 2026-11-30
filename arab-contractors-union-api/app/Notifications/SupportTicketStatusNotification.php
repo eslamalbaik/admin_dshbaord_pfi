@@ -10,7 +10,7 @@ use Illuminate\Notifications\Notification;
 
 /**
  * إشعار للمقاول عن تذكرة الدعم الفني: "تم الاستلام" فور فتحها (عشان ما يظن إن طلبه انهمل
- * لو الرد تأخر)، وعند تحويلها لـ"قيد المعالجة" أو إغلاقها. رد الإدارة نفسه بدون إشعار (قرار الإدارة).
+ * لو الرد تأخر)، وعند تحويلها لـ"قيد المعالجة" أو إغلاقها. رد الإدارة نفسه له إشعار خاص: SupportTicketRepliedNotification.
  */
 class SupportTicketStatusNotification extends Notification implements ShouldQueue
 {

@@ -235,6 +235,7 @@ function waLink(phone: string | null) {
               <th>واتساب</th>
               <th>التصنيف</th>
               <th>الحالة</th>
+              <th>آخر رد بواسطة</th>
               <th>التاريخ</th>
               <th class="text-center">إجراءات</th>
             </tr>
@@ -263,6 +264,13 @@ function waLink(phone: string | null) {
                 <VChip size="x-small" :color="statusColor[t.status] ?? 'secondary'">
                   {{ t.status_label ?? t.status }}
                 </VChip>
+              </td>
+              <td class="text-body-2">
+                <template v-if="t.replied_by">
+                  <div class="font-weight-medium">{{ t.replied_by }}</div>
+                  <div class="text-caption text-medium-emphasis">{{ fmtDate(t.replied_at) }}</div>
+                </template>
+                <span v-else class="text-medium-emphasis">—</span>
               </td>
               <td class="text-body-2">{{ fmtDate(t.created_at) }}</td>
               <td class="text-center" @click.stop>
@@ -298,6 +306,7 @@ function waLink(phone: string | null) {
             <div><strong>المقاول:</strong> {{ selected.contractor ?? '—' }}</div>
             <div><strong>التصنيف:</strong> {{ selected.category_label ?? selected.category }}</div>
             <div><strong>التاريخ:</strong> {{ fmtDate(selected.created_at) }}</div>
+            <div v-if="selected.replied_by"><strong>آخر رد بواسطة:</strong> {{ selected.replied_by }}</div>
             <div v-if="selected.whatsapp_phone">
               <strong>واتساب:</strong>
               <a :href="waLink(selected.whatsapp_phone)!" target="_blank" class="text-success">

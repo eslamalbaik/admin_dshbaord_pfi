@@ -462,27 +462,6 @@ async function saveProfile() {
   }
 }
 
-const isDownloadingCompanyFile = ref(false)
-
-async function downloadCompanyFile() {
-  if (!profileDataComplete.value || isDownloadingCompanyFile.value) return
-  isDownloadingCompanyFile.value = true
-  try {
-    const r = await axios.get(`${BASE}/api/v1/contractor/auth/profile/pdf`, {
-      headers: apiHeaders(), responseType: 'blob',
-    })
-    const url = window.URL.createObjectURL(new Blob([r.data]))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `ملف_الشركة_${contractor.value?.membership_number ?? ''}.pdf`
-    a.click()
-    window.URL.revokeObjectURL(url)
-  } catch {}
-  finally {
-    isDownloadingCompanyFile.value = false
-  }
-}
-
 // ─── Feeds ───
 const latestTenders = ref<any[]>([])
 const latestNews = ref<any[]>([])
@@ -743,14 +722,6 @@ async function deleteTenderDocument(id: number) {
                   <label>الاسم الحالي</label>
                   <div class="md-input-read">{{ contractor.name }}</div>
                 </div>
-                <button
-                  type="button" class="md-action-btn outline company-file-btn"
-                  :disabled="!profileDataComplete || isDownloadingCompanyFile"
-                  :title="!profileDataComplete ? 'أكمل بيانات ملفك التعريفي أولاً' : ''"
-                  @click="downloadCompanyFile"
-                >
-                  <Download :size="16" /> {{ isDownloadingCompanyFile ? 'جاري التحميل...' : 'تحميل ملف الشركة' }}
-                </button>
               </div>
             </div>
 
@@ -1641,7 +1612,6 @@ textarea.md-fi { resize: vertical; }
 
 .name-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .name-row-field { flex: 1; min-width: 200px; }
-.company-file-btn { flex-shrink: 0; }
 
 /* ─── Tables ─── */
 .md-table-wrapper {

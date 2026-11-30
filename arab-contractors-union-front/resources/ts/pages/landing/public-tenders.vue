@@ -342,21 +342,22 @@ function openTender(t: Tender) {
             v-for="t in tenders"
             :key="t.id"
             v-hover-card
-            class="tender-card"
+            class="tender-card is-link"
+            @click="openTender(t)"
           >
+            <!-- الكرت كله بيفتح التفاصيل (الصورة والعنوان والتواريخ)، مش بس الزر -->
             <div
               class="tender-thumb hc-media is-link"
               role="link"
               tabindex="0"
               :aria-label="`عرض تفاصيل ${t.title}`"
-              @click="openTender(t)"
               @keydown.enter="openTender(t)"
             >
               <img :src="tenderImage(t)" :alt="t.title" loading="lazy">
             </div>
             <div class="tender-body">
               <div class="tender-headline">
-                <h3 class="tender-title hc-title is-link" @click="openTender(t)">{{ t.title }}</h3>
+                <h3 class="tender-title hc-title is-link">{{ t.title }}</h3>
                 <span class="card-status" :class="cardStatusClass[t.status]"><i />{{ cardStatusLabel[t.status] ?? t.status }}</span>
                 <span v-if="t.closing_soon" class="card-status cs-soon"><i />ينتهي قريباً</span>
               </div>
@@ -372,7 +373,7 @@ function openTender(t: Tender) {
                 </template>
               </div>
             </div>
-            <button class="tender-btn" @click="openTender(t)">
+            <button class="tender-btn">
               عرض التفاصيل <ChevronLeft :size="14" class="hc-arrow" />
             </button>
           </article>
@@ -449,7 +450,7 @@ function openTender(t: Tender) {
 .tender-card { display: flex; gap: 1.1rem; align-items: center; background: #fff; border-radius: 16px; padding: .7rem .9rem; box-shadow: 0 5px 20px rgba(26, 35, 126, .07); transition: transform .25s, box-shadow .25s; }
 .tender-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(26, 35, 126, .13); }
 .tender-thumb { width: 118px; height: 82px; flex-shrink: 0; border-radius: 12px; overflow: hidden; background: #eef2fa; }
-.tender-thumb.is-link, .tender-title.is-link { cursor: pointer; }
+.tender-card.is-link, .tender-thumb.is-link, .tender-title.is-link { cursor: pointer; }
 .tender-thumb.is-link:focus-visible { outline: 2px solid #1a237e; outline-offset: 2px; }
 .tender-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tender-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .7rem; }
