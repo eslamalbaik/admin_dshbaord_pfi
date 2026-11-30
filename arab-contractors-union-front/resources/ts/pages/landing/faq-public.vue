@@ -124,7 +124,7 @@ function toggle(id: number) { openId.value = openId.value === id ? null : id }
             <HelpCircle :size="32" style="color:#f9a825;margin-bottom:.75rem" />
             <h4>لم تجد إجابتك؟</h4>
             <p>تواصل معنا مباشرة وسنساعدك</p>
-            <RouterLink to="/contact-us" class="faq-contact-btn">تواصل معنا</RouterLink>
+            <RouterLink to="/landing/contact-us" class="faq-contact-btn">تواصل معنا</RouterLink>
           </div>
         </div>
 

@@ -105,7 +105,7 @@ const levelBg: Record<string,string> = { مبتدئ:'#e8f5e9', متوسط:'#fff8
         <GraduationCap :size="52" style="color:#f9a825;margin-bottom:1rem" />
         <h2 class="cta-title">هل تريد دورة تدريبية مخصصة لشركتك؟</h2>
         <p class="cta-sub">يمكننا تصميم برامج تدريبية مخصصة لفريق عملك وفق احتياجاتك المحددة</p>
-        <RouterLink to="/contact-us" class="cta-btn">تواصل معنا</RouterLink>
+        <RouterLink to="/landing/contact-us" class="cta-btn">تواصل معنا</RouterLink>
       </div>
     </section>
 
