@@ -242,10 +242,12 @@ async function loadTenders() {
     const r = await api.get('/api/v1/tenders-public', { params: { status: 'open', per_page: 6 } })
     let items = (r.data.items ?? []).filter((t: any) => t.deadline)
 
-    // ما في عطاءات مفتوحة: آخر العطاءات (أي حالة) بدل البطاقات النموذجية
-    if (!items.length) {
+    // عطاءات مفتوحة أقل من 6: نكمّل بآخر العطاءات (أي حالة) بدون تكرار، بدل البطاقات النموذجية
+    if (items.length < 6) {
       const latest = await api.get('/api/v1/tenders-public', { params: { per_page: 6, sort: 'latest' } })
-      items = (latest.data.items ?? []).filter((t: any) => t.deadline)
+      const seen = new Set(items.map((t: any) => t.id))
+      const extra = (latest.data.items ?? []).filter((t: any) => t.deadline && !seen.has(t.id))
+      items = [...items, ...extra].slice(0, 6)
     }
     if (items.length) {
       tenders.value = items.map((t: any) => ({
