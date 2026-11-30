@@ -5,21 +5,19 @@ import { ref } from 'vue'
 import { Clock, Mail, MapPin, Phone } from 'lucide-vue-next'
 
 const unionLinks = [
-  { label: 'الرئيسية', href: '/landing' },
-  { label: 'عن الاتحاد', href: '/landing/about' },
-  { label: 'الخدمات الإلكترونية', href: '/landing/services' },
-  { label: 'دليل شركات المقاولات', href: '/landing/members' },
-  { label: 'المركز الإعلامي', href: '/landing/news' },
-  { label: 'تواصل معنا', href: '/landing/contact-us' },
+  { label: 'مجلس الإدارة', href: '/landing/board' },
+  { label: 'اللجان', href: '/landing/committees' },
+  { label: 'أعضاء الاتحاد', href: '/landing/members' },
+  { label: 'التشريعات', href: '/landing/legislation' },
+  { label: 'مكتبة الملفات', href: '/landing/library' },
 ]
 
 const serviceLinks = [
   { label: 'طلب شهادة عضوية', href: '/contractor/login' },
   { label: 'طلب شهادة تصنيف', href: '/contractor/login' },
-  { label: 'سوق الاليات والمعدات', href: '/contractor/login' },
-  { label: 'بوابة العطاءات', href: '/landing/public-tenders' },
-  { label: 'التحقق من شهادة', href: '/landing/verify-certificate' },
+  { label: 'التحقق من الشهادة', href: '/landing/verify-certificate' },
   { label: 'الذمم المالية', href: '/contractor/login' },
+  { label: 'دليل شركات المقاولات', href: '/landing/members' },
 ]
 
 const legalLinks = [
@@ -56,13 +54,13 @@ const branch = ref<keyof typeof branches>('gaza')
         </div>
       </div>
 
-      <nav class="pub-footer-col" aria-label="روابط الاتحاد">
-        <h4 class="pub-footer-col-h">روابط الاتحاد</h4>
+      <nav class="pub-footer-col" aria-label="عن الاتحاد">
+        <h4 class="pub-footer-col-h">عن الاتحاد</h4>
         <RouterLink v-for="l in unionLinks" :key="l.label" :to="l.href" class="pub-footer-link">{{ l.label }}</RouterLink>
       </nav>
 
-      <nav class="pub-footer-col" aria-label="الخدمات الإلكترونية">
-        <h4 class="pub-footer-col-h">الخدمات الإلكترونية</h4>
+      <nav class="pub-footer-col" aria-label="خدماتك">
+        <h4 class="pub-footer-col-h">خدماتك</h4>
         <RouterLink v-for="l in serviceLinks" :key="l.label" :to="l.href" class="pub-footer-link">{{ l.label }}</RouterLink>
       </nav>
 
