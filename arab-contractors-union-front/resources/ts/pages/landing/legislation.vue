@@ -71,7 +71,7 @@ const filteredDocs = computed(() => files.value
                   </div>
                 </div>
                 <div class="doc-actions">
-                  <a class="doc-btn download" :href="d.url" download target="_blank" rel="noopener noreferrer" :style="`color:${d.color};border-color:${d.color}`">
+                  <a class="doc-btn download" :href="d.url" download target="_blank" rel="noopener noreferrer" :style="{ '--doc-c': d.color }">
                     <Download :size="14" /> تحميل
                   </a>
                   <a class="doc-btn view" :href="d.url" target="_blank" rel="noopener noreferrer">
@@ -125,8 +125,11 @@ const filteredDocs = computed(() => files.value
 .leg-state { color: #9ca3af; font-size: .95rem; padding: 2rem 0; text-align: center; }
 .doc-desc { font-size: .8rem; color: #6b7280; line-height: 1.6; margin-bottom: .45rem; }
 .doc-btn { display: flex; align-items: center; gap: .3rem; border-radius: 8px; text-decoration: none; padding: .45rem .875rem; font-size: .8rem; font-weight: 700; cursor: pointer; font-family: 'Tajawal', sans-serif; transition: all .2s; white-space: nowrap; }
-.doc-btn.download { background: transparent; border: 1.5px solid; }
-.doc-btn.download:hover { color: #fff !important; }
+/* زر التحميل: إطار بلون الملف، وعند المرور/الضغط بيتعبّى بنفس اللون والنص أبيض (كان النص يصير أبيض على خلفية شفافة فيختفي) */
+.doc-btn.download { --doc-c: #1a237e; background: transparent; color: var(--doc-c); border: 1.5px solid var(--doc-c); }
+.doc-btn.download:hover, .doc-btn.download:active { background: var(--doc-c); color: #fff; }
+.doc-btn.download:active { transform: scale(.97); }
+.doc-btn:focus-visible { outline: 2px solid var(--doc-c, #1a237e); outline-offset: 2px; }
 .doc-btn.view { background: #f3f4f6; color: #6b7280; border: 1.5px solid #e5e7eb; }
 .doc-btn.view:hover { background: #e5e7eb; }
 

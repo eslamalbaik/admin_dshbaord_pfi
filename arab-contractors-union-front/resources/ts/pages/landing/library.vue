@@ -126,7 +126,10 @@ const filteredFiles = computed(() => {
 .file-btn-view:hover { background: #e8eaf6; color: #1a237e; }
 .file-btn-view, .file-btn-dl { text-decoration: none; }
 .file-btn-dl { display: flex; align-items: center; gap: .4rem; border: none; border-radius: 9px; padding: .5rem 1rem; font-size: .82rem; font-weight: 700; color: #fff; cursor: pointer; font-family: 'Tajawal', sans-serif; transition: all .2s; white-space: nowrap; }
+.file-btn-dl:hover, .file-btn-dl:visited, .file-btn-dl:focus { color: #fff; }
 .file-btn-dl:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.file-btn-dl:active { filter: brightness(.92); transform: scale(.97); }
+.file-btn-dl:focus-visible, .file-btn-view:focus-visible { outline: 2px solid #1a237e; outline-offset: 2px; }
 .empty-state { text-align: center; padding: 4rem 2rem; color: #9ca3af; }
 .empty-state p { font-size: 1rem; margin-top: 1rem; }
 

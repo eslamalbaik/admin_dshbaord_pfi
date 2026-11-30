@@ -494,7 +494,8 @@ function openTender(t: Tender) {
 .tender-attachment-img { width: 18px; height: 18px; object-fit: cover; border-radius: 4px; }
 .tender-detail { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: #fff; border: 1.5px solid #e5e7eb; border-radius: 18px; overflow: hidden; margin-bottom: 2.5rem; box-shadow: 0 10px 30px rgba(13, 27, 75, .08); scroll-margin-top: calc(var(--pub-nav-h, 114px) + 1rem); }
 .detail-msg { grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem; color: #6b7280; display: flex; flex-direction: column; align-items: center; }
-.detail-img { min-height: 260px; }
+/* الصورة بنسبة ثابتة أعلى العمود — كانت تتمدد بطول الوصف (عطاءات بوصف طويل) فيظهر جزء مكبّر ومقصوص منها */
+.detail-img { align-self: start; aspect-ratio: 4 / 3; }
 .detail-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .detail-body { padding: 1.75rem; display: flex; flex-direction: column; gap: .9rem; }
 .detail-sector { background: #e8eaf6; color: #1a237e; border-color: #c5cae9; }
@@ -505,7 +506,7 @@ function openTender(t: Tender) {
 .detail-contact a { color: #1a237e; display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; }
 .detail-actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: .5rem; }
 .detail-btn { display: inline-flex; align-items: center; gap: .4rem; background: #1a237e; color: #fff; border-radius: 9px; padding: .55rem 1.1rem; font-size: .85rem; font-weight: 700; text-decoration: none; }
-@media (max-width: 860px) { .tender-detail { grid-template-columns: 1fr; } .detail-img { min-height: 0; height: 220px; } .detail-body { padding: 1.25rem; } }
+@media (max-width: 860px) { .tender-detail { grid-template-columns: 1fr; } .detail-img { aspect-ratio: auto; height: 220px; } .detail-body { padding: 1.25rem; } }
 .empty-state { text-align: center; padding: 4rem 2rem; color: #9ca3af; }
 .empty-state p { font-size: 1rem; margin-top: 1rem; }
 
