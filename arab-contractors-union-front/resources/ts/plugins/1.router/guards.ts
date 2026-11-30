@@ -4,6 +4,7 @@ import { useRouteLoading } from '@/composables/useRouteLoading'
 import { useAuthStore } from '@/stores/authStore'
 import { themeConfig } from '@themeConfig'
 import { DASHBOARD_ROLES, canAccessRoute, firstAllowedRoute, isSupervisor } from '@/utils/permissions'
+import { isPageHidden } from '@/utils/hiddenPages'
 
 const waitForAuthInit = (authStore: any) => {
   if (!authStore.isInitializing)
@@ -83,6 +84,10 @@ export const setupGuards = (router: _RouterTyped<RouteNamedMap & { [key: string]
   router.beforeEach(async (to, from) => {
     // الموقع العام: الشعار يظهر فوراً عند الانتقال بين صفحاتين مختلفتين (مش عند تغيير الـquery بنفس الصفحة)
     routeLoading.start(to.path.startsWith('/landing') && to.path !== from.path && from.name ? 0 : undefined)
+
+    // صفحة عامة مخفية على هالبيئة (VITE_HIDDEN_PAGES) — الرابط المباشر بيرجع للرئيسية
+    if (isPageHidden(to.path))
+      return { path: '/landing', replace: true }
 
     /*
      * Public routes: accessible by everyone without any restrictions.
