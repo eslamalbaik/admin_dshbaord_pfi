@@ -45,7 +45,7 @@ const branch = ref<keyof typeof branches>('gaza')
           </div>
         </div>
         <p class="pub-footer-bio">
-          هو المظلة المهنية والوطنية الجامعة لشركات المقاولات الفلسطينية، نعمل على تمثيل مصالحها، وتطوير قدراتها، وتعزيز دورها في التنمية الوطنية وإعادة الإعمار، وحماية حقوق أعضائها منذ تأسيس الاتحاد عام 1994.
+          نحن المظلة المهنية والوطنية الجامعة لشركات المقاولات الفلسطينية، نعمل على تمثيل مصالحها، وتطوير قدراتها، وتعزيز دورها في التنمية الوطنية وإعادة الإعمار، وحماية حقوق أعضائها منذ تأسيس الاتحاد عام 1994.
         </p>
         <div class="pub-footer-social">
           <a v-for="s in PUBLIC_SOCIAL_LINKS" :key="s.key" :href="s.href" target="_blank" rel="noopener noreferrer" class="pub-fsoc" :aria-label="s.label">
