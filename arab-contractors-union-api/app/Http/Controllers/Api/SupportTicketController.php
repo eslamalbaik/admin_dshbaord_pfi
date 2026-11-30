@@ -8,6 +8,7 @@ use App\Models\SupportTicket;
 use App\Models\User;
 use App\Notifications\SupportTicketContractorRepliedNotification;
 use App\Notifications\SupportTicketCreatedNotification;
+use App\Notifications\SupportTicketRepliedNotification;
 use App\Notifications\SupportTicketStatusNotification;
 use App\Services\AuditLogService;
 use Illuminate\Http\Request;
@@ -246,7 +247,16 @@ class SupportTicketController extends Controller
             'replied_at' => now(),
         ]);
 
-        // ما في إشعار للمقاول عند رد الإدارة (قرار الإدارة) — الرد بيظهر بشاشة الدعم الفني بالتطبيق.
+        // إشعار المقاول (push + قائمة إشعاراته) — فشله ما يفشّل الرد، لأن الرد انحفظ قبل هالسطر.
+        try {
+            $ticket->contractor?->notify(new SupportTicketRepliedNotification($ticket, $data['reply'], Auth::user()?->name));
+        }
+        catch (\Throwable $e) {
+            Log::warning('Failed to send support ticket reply notification', [
+                'ticket_id' => $ticket->id,
+                'error'     => $e->getMessage(),
+            ]);
+        }
 
         AuditLogService::record(Auth::user(), 'support_ticket.replied', $ticket);
 
