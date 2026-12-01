@@ -11,10 +11,10 @@ const ADDRESS = 'غزة — الكتيبة — عمارة النجمة'
 const GMAPS_LINK = 'https://maps.app.goo.gl/QmxW1VYAGmYBqRSC7'
 const DIRECTIONS_LINK = `https://www.google.com/maps/dir/?api=1&destination=${HQ.lat},${HQ.lng}`
 
-// الدوام: الأحد — الخميس، 8 ص — 4 م (توقيت غزة)
+// الدوام: الأحد — الخميس، 9 ص — 3 م (توقيت غزة)
 const OPEN_DAYS = [0, 1, 2, 3, 4] // Sun..Thu
-const OPEN_FROM = 8
-const OPEN_TO = 16
+const OPEN_FROM = 9
+const OPEN_TO = 15
 
 function isOpenNow() {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Gaza', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date())
@@ -45,7 +45,7 @@ function popupHtml() {
       </div>
       <div class="hq-pop-hours">
         <div class="hq-pop-hours-top"><span>أوقات الدوام</span>${status}</div>
-        <div class="hq-pop-row"><span>الأحد — الخميس</span><b dir="ltr">8:00 AM – 4:00 PM</b></div>
+        <div class="hq-pop-row"><span>الأحد — الخميس</span><b dir="ltr">9:00 AM – 3:00 PM</b></div>
         <div class="hq-pop-row off"><span>الجمعة والسبت</span><b>عطلة</b></div>
       </div>
       <a class="hq-pop-dir" href="${DIRECTIONS_LINK}" target="_blank" rel="noopener noreferrer">احصل على الاتجاهات</a>

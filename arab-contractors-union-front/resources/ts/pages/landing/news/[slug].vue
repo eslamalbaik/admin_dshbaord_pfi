@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, nextTick } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '@/plugins/axios'
 import PublicSocialIcon from '@/components/PublicSocialIcon.vue'
 import { highlightDom, highlightText, searchTerms } from '@/utils/highlight'
-import { CalendarDays, ChevronLeft, ChevronRight, FolderOpen, Newspaper, Printer, Search, Share2, UserRound } from 'lucide-vue-next'
+import { CalendarDays, ChevronLeft, ChevronRight, FolderOpen, Newspaper, Printer, Search, Share2, UserRound, X } from 'lucide-vue-next'
 
 definePage({
   meta: {
@@ -106,6 +106,33 @@ const allImages = computed(() => {
   return [news.value.image, ...(news.value.gallery ?? [])].filter((u): u is string => !!u)
 })
 
+// تكبير الصور: الضغط على الصورة الرئيسية أو صور المعرض أو صور نص الخبر يفتحها بحجم كامل،
+// مع التنقل بالأسهم (لوحة المفاتيح أو الأزرار) والإغلاق بـ Esc أو الضغط خارج الصورة
+const lbList = ref<string[]>([])
+const lbIdx = ref(-1)
+const lbOpen = computed(() => lbIdx.value >= 0 && lbIdx.value < lbList.value.length)
+function openLightbox(list: string[], i: number) { lbList.value = list; lbIdx.value = i }
+function closeLightbox() { lbIdx.value = -1 }
+function stepLightbox(d: number) {
+  if (lbList.value.length > 1) lbIdx.value = (lbIdx.value + d + lbList.value.length) % lbList.value.length
+}
+function onBodyClick(e: MouseEvent) {
+  const img = (e.target as HTMLElement).closest('img')
+  if (!img || img.closest('a')) return
+  const imgs = [...(e.currentTarget as HTMLElement).querySelectorAll('img')].filter(i => !i.closest('a'))
+  openLightbox(imgs.map(i => i.currentSrc || i.src), imgs.indexOf(img))
+}
+// الصفحة RTL: السهم الأيسر = التالي، الأيمن = السابق
+function onLbKey(e: KeyboardEvent) {
+  if (!lbOpen.value) return
+  if (e.key === 'Escape') closeLightbox()
+  else if (e.key === 'ArrowLeft') stepLightbox(1)
+  else if (e.key === 'ArrowRight') stepLightbox(-1)
+}
+watch(lbOpen, (v) => { document.body.style.overflow = v ? 'hidden' : '' })
+onMounted(() => window.addEventListener('keydown', onLbKey))
+onBeforeUnmount(() => { window.removeEventListener('keydown', onLbKey); document.body.style.overflow = '' })
+
 onMounted(async () => {
   try {
     const slug = route.params.slug as string
@@ -171,7 +198,7 @@ onMounted(async () => {
 
             <!-- Main image -->
             <div v-if="news.image" class="article-cover">
-              <img :src="news.image" :alt="news.title" />
+              <img :src="news.image" :alt="news.title" class="zoomable" @click="openLightbox(allImages, 0)" />
             </div>
 
             <!-- Content card -->
@@ -194,10 +221,10 @@ onMounted(async () => {
               </a>
 
               <div v-if="allImages.length > 1" class="article-gallery">
-                <img v-for="(img, i) in allImages" :key="i" :src="img" :alt="`${news.title} - ${i + 1}`" />
+                <img v-for="(img, i) in allImages" :key="i" :src="img" :alt="`${news.title} - ${i + 1}`" class="zoomable" @click="openLightbox(allImages, i)" />
               </div>
 
-              <div class="article-body" v-html="news.body" />
+              <div class="article-body" v-html="news.body" @click="onBodyClick" />
             </div>
 
             <!-- Share / print -->
@@ -267,6 +294,18 @@ onMounted(async () => {
         </div>
       </div>
     </template>
+
+    <Teleport to="body">
+      <Transition name="lb-fade">
+        <div v-if="lbOpen" class="news-lightbox" dir="rtl" role="dialog" aria-modal="true" aria-label="عرض الصورة" @click.self="closeLightbox">
+          <button type="button" class="lb-btn lb-close" aria-label="إغلاق" @click="closeLightbox"><X :size="22" /></button>
+          <button v-if="lbList.length > 1" type="button" class="lb-btn lb-prev" aria-label="الصورة السابقة" @click="stepLightbox(-1)"><ChevronRight :size="26" /></button>
+          <img :src="lbList[lbIdx]" :alt="news?.title ?? ''" class="lb-img" />
+          <button v-if="lbList.length > 1" type="button" class="lb-btn lb-next" aria-label="الصورة التالية" @click="stepLightbox(1)"><ChevronLeft :size="26" /></button>
+          <span v-if="lbList.length > 1" class="lb-count">{{ lbIdx + 1 }} / {{ lbList.length }}</span>
+        </div>
+      </Transition>
+    </Teleport>
 
   </div>
 </template>
@@ -579,6 +618,7 @@ onMounted(async () => {
 .aside-post-date { font-size: .74rem; color: #9aa3b5; font-weight: 700; }
 .aside-post-title { font-size: .88rem; font-weight: 700; line-height: 1.55; color: #0d1b3e; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .aside-post:hover .aside-post-title { color: #1a237e; }
+.zoomable, .article-body :deep(img:not(a img)) { cursor: zoom-in; }
 @media (max-width: 900px) {
   .detail-layout { grid-template-columns: 1fr; }
   .detail-aside { position: static; }
@@ -588,6 +628,22 @@ onMounted(async () => {
 </style>
 
 <style>
+.news-lightbox { position: fixed; inset: 0; z-index: 3000; background: rgba(8, 12, 28, .92); display: flex; align-items: center; justify-content: center; padding: 3.5rem 4rem; }
+.news-lightbox .lb-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); user-select: none; }
+.news-lightbox .lb-btn { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; transition: background .2s; }
+.news-lightbox .lb-btn:hover { background: rgba(255, 255, 255, .28); }
+.news-lightbox .lb-close { top: 1rem; left: 1rem; }
+.news-lightbox .lb-prev { right: 1rem; top: 50%; transform: translateY(-50%); }
+.news-lightbox .lb-next { left: 1rem; top: 50%; transform: translateY(-50%); }
+.news-lightbox .lb-count { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); color: #fff; font: 700 .9rem 'Tajawal', sans-serif; background: rgba(255, 255, 255, .14); padding: .25rem .9rem; border-radius: 999px; }
+@media (max-width: 600px) {
+  .news-lightbox { padding: 3.5rem .5rem; }
+  .news-lightbox .lb-prev, .news-lightbox .lb-next { top: auto; bottom: 1rem; transform: none; }
+  .news-lightbox .lb-prev { right: 1rem; }
+  .news-lightbox .lb-next { left: 1rem; }
+}
+.lb-fade-enter-active, .lb-fade-leave-active { transition: opacity .2s; }
+.lb-fade-enter-from, .lb-fade-leave-to { opacity: 0; }
 .search-mark { background: #ffe14d; color: inherit; border-radius: 3px; padding: 0 .12em; box-shadow: 0 0 0 1px rgba(249, 168, 37, .35); }
 .search-mark.search-mark-cur { background: #ffb300; box-shadow: 0 0 0 2px #e65100; }
 @media print {
