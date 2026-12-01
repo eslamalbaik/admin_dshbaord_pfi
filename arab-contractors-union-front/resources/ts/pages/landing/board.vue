@@ -104,7 +104,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.b
           <RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>مجلس الإدارة</span>
         </div>
         <h1 class="page-hero-title">مجلس الإدارة</h1>
-        <p class="page-hero-desc">مجلس إدارة اتحاد المقاولين الفلسطينيين — المحافظات الجنوبية (الدورة الانتخابية الثانية عشرة 2023 – 2025)</p>
+        <p class="page-hero-desc">مجلس إدارة اتحاد المقاولين الفلسطينيين — المحافظات الجنوبية (الدورة الانتخابية الثانية عشر 2023 – 2025)</p>
       </div>
       <div class="pub-follow-slot"><PublicSocialFollow /></div>
     </div>
