@@ -69,6 +69,39 @@ class HotSmsSenderTest extends TestCase
         Http::assertSent(fn (Request $request) => $request['type'] === '2');
     }
 
+    /** الحساب الأساسي محلي — الأرقام غير الفلسطينية بتنبعت بتوكن ومرسل الحساب الدولي */
+    public function test_international_number_uses_intl_account(): void
+    {
+        Http::fake(['hotsms.ps/*' => Http::response('1001', 200)]);
+
+        (new HotSmsSender('local-token', 'PCU', 'v1', '2', 'intl-token', 'PCU-INTL'))->send('+201044232479', 'x');
+
+        Http::assertSent(fn (Request $request) => $request['api_token'] === 'intl-token'
+            && $request['sender'] === 'PCU-INTL'
+            && $request['mobile'] === '201044232479');
+    }
+
+    public function test_palestinian_number_keeps_local_account_when_intl_is_set(): void
+    {
+        Http::fake(['hotsms.ps/*' => Http::response('1001', 200)]);
+
+        $sender = new HotSmsSender('local-token', 'PCU', 'v1', '2', 'intl-token', 'PCU-INTL');
+        $sender->send('0599123456', 'x');
+        $sender->send('+972599123456', 'x');
+
+        Http::assertSentCount(2);
+        Http::assertNotSent(fn (Request $request) => $request['api_token'] !== 'local-token' || $request['sender'] !== 'PCU');
+    }
+
+    public function test_intl_sender_falls_back_to_main_sender(): void
+    {
+        Http::fake(['hotsms.ps/*' => Http::response('1001', 200)]);
+
+        (new HotSmsSender('local-token', 'PCU', 'v1', '2', 'intl-token'))->send('+962791234567', 'x');
+
+        Http::assertSent(fn (Request $request) => $request['api_token'] === 'intl-token' && $request['sender'] === 'PCU');
+    }
+
     public function test_v2_posts_with_bearer_token(): void
     {
         Http::fake(['hotsms.ps/*' => Http::response(['status' => true], 200)]);

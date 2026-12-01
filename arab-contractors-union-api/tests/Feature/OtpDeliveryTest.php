@@ -76,6 +76,49 @@ class OtpDeliveryTest extends TestCase
         $this->assertNotSame(123456, $otp['otp']);
     }
 
+    /** جوال حساب قديم وجوال مفوض مختلف: الرمز بيروح للمفوض، وبيندوَّر على المقاول بنفس الرقم. */
+    public function test_otp_goes_to_authorized_phone_before_legacy_account_phone(): void
+    {
+        $sent = [];
+        $this->app->instance(SmsSenderInterface::class, new class($sent) implements SmsSenderInterface {
+            public function __construct(private array &$sent) {}
+
+            public function send(string $phone, string $message): bool
+            {
+                $this->sent[] = $phone;
+
+                return true;
+            }
+        });
+
+        $contractor = $this->createContractor('9706_g', '596666666');
+        $contractor->update(['authorized_person_phone' => '0597777777']);
+
+        $this->postJson('/api/v1/contractor/auth/forgot-password/send-otp', ['phone' => '0597777777'])
+            ->assertOk()
+            ->assertJsonPath('items.membership_number', '9706_g')
+            ->assertJsonPath('items.phone', '0597777777');
+        $this->assertSame(['0597777777'], $sent);
+
+        // الرقم القديم ما بيوصله الرمز، فما بيلاقي فيه الحساب
+        $this->postJson('/api/v1/contractor/auth/forgot-password/send-otp', ['phone' => '0596666666'])
+            ->assertStatus(404)
+            ->assertJsonPath('error', 'contractor_not_found');
+    }
+
+    /** جوال حساب قديم لشركة هو جوال المفوض لشركة ثانية — الرمز للشركة اللي بيوصلها على هاد الرقم. */
+    public function test_number_reaches_the_company_whose_otp_goes_to_it(): void
+    {
+        $old = $this->createContractor('9707_g', '598888888');
+        $old->update(['authorized_person_phone' => '0599999990']);
+        $other = $this->createContractor('9708_g', '0591212121');
+        $other->update(['phone' => null, 'authorized_person_phone' => '0598888888']);
+
+        $this->postJson('/api/v1/contractor/auth/forgot-password/send-otp', ['phone' => '0598888888'])
+            ->assertOk()
+            ->assertJsonPath('items.membership_number', '9708_g');
+    }
+
     public function test_failed_sms_returns_an_error_and_allows_retry(): void
     {
         $this->app->instance(SmsSenderInterface::class, new class implements SmsSenderInterface {
