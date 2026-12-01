@@ -200,7 +200,7 @@ onMounted(() => {
 }
 .rg-brand-inner { position: relative; z-index: 1; }
 .rg-logo-wrap { display: flex; justify-content: center; margin-bottom: 1.75rem; }
-.rg-logo { height: 108px; width: auto; }
+.rg-logo { height: 160px; width: auto; max-width: 100%; object-fit: contain; }
 .rg-brand-title { font-size: 1.35rem; font-weight: 900; line-height: 1.5; color: var(--text-h); font-family: 'Cairo', sans-serif; }
 .rg-brand-sub { font-size: .9rem; color: var(--text-m); margin-top: .4rem; margin-bottom: 2rem; }
 
