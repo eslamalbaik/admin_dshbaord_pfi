@@ -329,17 +329,18 @@ class Contractor extends Authenticatable
     }
 
     /**
-     * رقم الجوال اللي بنبعت عليه رموز التحقق: جوال الحساب إن وُجد، وإلا جوال المفوض بالتوقيع
-     * (خانة "رقم الجوال" انشالت من فورم اللوحة، فالمقاولين الجدد ما إلهم إلا جوال المفوض).
+     * رقم الجوال اللي بنبعت عليه رموز التحقق: جوال المفوض بالتوقيع أولاً (هو الرقم اللي بتعدّله
+     * اللوحة)، وإلا جوال الحساب القديم — خانته انشالت من الفورم وبتضل بس عند المقاولين القدامى.
      */
     public function getSmsPhoneAttribute(): ?string
     {
-        return $this->phone ?: $this->authorized_person_phone;
+        return $this->authorized_person_phone ?: $this->phone;
     }
 
     /**
-     * مقاول التسجيل/استعادة كلمة السر برقم جواله: جوال الحساب أولاً، وإلا جوال المفوض بالتوقيع
-     * لمقاول ما إله جوال حساب — بشرط يكون المفوض لشركة وحدة بس، حتى ما نبعت الرمز لشركة غلط.
+     * مقاول التسجيل/استعادة كلمة السر برقم جواله — الرقم المُدخل لازم يكون نفس الرقم اللي بيوصله
+     * الرمز (sms_phone): جوال الحساب القديم لمقاول ما إله جوال مفوض، وإلا جوال المفوض بالتوقيع
+     * بشرط يكون المفوض لشركة وحدة بس، حتى ما نبعت الرمز لشركة غلط.
      */
     public static function findByRegistrationPhone(string $phone): ?self
     {
@@ -348,7 +349,9 @@ class Contractor extends Authenticatable
             return null;
         }
 
-        $contractor = self::whereIn('phone', self::accountPhoneForms($phone))->first();
+        $contractor = self::whereIn('phone', self::accountPhoneForms($phone))
+            ->where(fn ($q) => $q->whereNull('authorized_person_phone')->orWhere('authorized_person_phone', ''))
+            ->first();
         if ($contractor) {
             return $contractor;
         }
@@ -358,8 +361,7 @@ class Contractor extends Authenticatable
             return null;
         }
 
-        $candidates = self::where(fn ($q) => $q->whereNull('phone')->orWhere('phone', ''))
-            ->where('authorized_person_phone', $normalized)
+        $candidates = self::where('authorized_person_phone', $normalized)
             ->limit(2)
             ->get();
 
