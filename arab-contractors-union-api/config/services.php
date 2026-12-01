@@ -66,6 +66,9 @@ return [
             'api'       => env('HOTSMS_API', 'v1'),
             // قيمة type بواجهة v1: 0 = GSM (إنجليزي فقط)، 1 = Unicode، 2 = UTF-8 متعدد اللغات (للعربي)
             'type'      => env('HOTSMS_TYPE', '2'),
+            // حساب HotSMS الدولي — الحساب الأساسي بيرفض غير فلسطين (5000). فاضي = كل الأرقام من الأساسي
+            'intl_api_token' => env('HOTSMS_INTL_API_TOKEN'),
+            'intl_sender'    => env('HOTSMS_INTL_SENDER'),
         ],
     ],
 

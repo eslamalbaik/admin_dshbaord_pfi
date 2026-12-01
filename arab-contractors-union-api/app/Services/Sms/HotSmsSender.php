@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Log;
  *    وهي الواجهة المفعّلة على حساب الاتحاد.
  *  - v2: REST مع Bearer token.
  * الرقم المخزّن (0599123456 أو 962791234567 لباقي الدول) يتحوّل لصيغة دولية قبل الإرسال.
+ * حساب الاتحاد الأساسي محلي (بيرجّع 5000 لغير فلسطين)، فالأرقام الدولية بتنبعت من حساب
+ * دولي منفصل (HOTSMS_INTL_API_TOKEN) إن وُجد.
  */
 class HotSmsSender implements SmsSenderInterface
 {
@@ -36,6 +38,8 @@ class HotSmsSender implements SmsSenderInterface
         private readonly string $sender,
         private readonly string $apiVersion = 'v1',
         private readonly string $messageType = '2',
+        private readonly ?string $intlApiToken = null,
+        private readonly ?string $intlSender = null,
     ) {
     }
 
@@ -43,23 +47,27 @@ class HotSmsSender implements SmsSenderInterface
     {
         $mobile = $this->toInternational($phone);
 
+        $intl = $this->intlApiToken && ! preg_match('/^(970|972)/', $mobile);
+        $token = $intl ? $this->intlApiToken : $this->apiToken;
+        $sender = $intl && $this->intlSender ? $this->intlSender : $this->sender;
+
         try {
             $response = $this->apiVersion === 'v2'
-                ? Http::withToken($this->apiToken)->timeout(10)->post(self::V2_URL, [
+                ? Http::withToken($token)->timeout(10)->post(self::V2_URL, [
                     'mobile'  => '+' . $mobile,
                     'message' => $message,
-                    'sender'  => $this->sender,
+                    'sender'  => $sender,
                 ])
                 : Http::timeout(10)->get(self::V1_URL, [
-                    'api_token' => $this->apiToken,
-                    'sender'    => $this->sender,
+                    'api_token' => $token,
+                    'sender'    => $sender,
                     'mobile'    => $mobile,
                     'type'      => $this->messageType,
                     'text'      => $message,
                 ]);
         } catch (\Illuminate\Http\Client\ConnectionException $e) {
             // انقطاع/مهلة — يُعامَل كفشل إرسال بدل خطأ 500
-            Log::channel('sms')->error('HotSMS unreachable', ['phone' => $phone, 'mobile' => $mobile, 'error' => $e->getMessage()]);
+            Log::channel('sms')->error('HotSMS unreachable', ['account' => $intl ? 'intl' : 'local', 'phone' => $phone, 'mobile' => $mobile, 'error' => $e->getMessage()]);
 
             return false;
         }
@@ -72,7 +80,7 @@ class HotSmsSender implements SmsSenderInterface
             : $response->successful() && preg_match('/^1001(_|$)/', $body) === 1;
 
         $context = [
-            'api' => $this->apiVersion, 'phone' => $phone, 'mobile' => $mobile,
+            'api' => $this->apiVersion, 'account' => $intl ? 'intl' : 'local', 'phone' => $phone, 'mobile' => $mobile,
             'http_status' => $response->status(), 'response' => mb_substr($body, 0, 500),
         ];
 

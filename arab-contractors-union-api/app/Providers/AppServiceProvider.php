@@ -20,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
                     config('services.sms.hotsms.sender'),
                     config('services.sms.hotsms.api', 'v1'),
                     (string) config('services.sms.hotsms.type', '2'),
+                    config('services.sms.hotsms.intl_api_token'),
+                    config('services.sms.hotsms.intl_sender'),
                 ),
                 default => new \App\Services\Sms\LogSmsSender(),
             },
