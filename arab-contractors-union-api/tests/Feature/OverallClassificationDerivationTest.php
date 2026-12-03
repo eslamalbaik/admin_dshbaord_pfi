@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * التصنيف العام (contractors.classification) = أعلى درجة بين التخصصات، يُشتق عند الحفظ.
+ * التصنيف العام (contractors.classification) = رمز أعلى درجة بين التخصصات، يُشتق عند الحفظ.
  */
 class OverallClassificationDerivationTest extends TestCase
 {
@@ -30,20 +30,22 @@ class OverallClassificationDerivationTest extends TestCase
 
     public function test_classification_is_the_highest_grade_across_fields(): void
     {
-        // نفس مثال الشاشة: طرق رابعة، ابنية ثانية، مياه خامسة → درجة ثانية
+        // نفس مثال الشاشة: طرق رابعة، ابنية ثانية، مياه خامسة → ثانية
         $contractor = $this->contractor([
             ['field_lk_type' => 20, 'specialization_lk_type' => 20, 'classification' => 'رابعة'],
             ['field_lk_type' => 30, 'specialization_lk_type' => 60, 'classification' => 'ثانية'],
             ['field_lk_type' => 40, 'specialization_lk_type' => 80, 'classification' => 'خامسة'],
-        ], 'هـ');
+        ], 'خامسة')->fresh();
 
-        $this->assertSame('ب', $contractor->fresh()->classification);
+        $this->assertSame('ثانية', $contractor->classification);
+        $this->assertSame('الدرجة الثانية', $contractor->classification_label);
     }
 
-    public function test_both_first_grades_map_to_first(): void
+    public function test_first_grade_keeps_its_sub_grade(): void
     {
-        $this->assertSame('أ', $this->contractor([
-            ['field_lk_type' => 30, 'specialization_lk_type' => 60, 'classification' => 'اولى ب'],
+        $this->assertSame('اولى ب', $this->contractor([
+            ['field_lk_type' => 30, 'specialization_lk_type' => 60, 'classification' => 'ثالثة'],
+            ['field_lk_type' => 20, 'specialization_lk_type' => 20, 'classification' => 'اولى ب'],
         ])->fresh()->classification);
     }
 
@@ -57,17 +59,24 @@ class OverallClassificationDerivationTest extends TestCase
             ['field_lk_type' => 20, 'specialization_lk_type' => 20, 'classification' => 'خامسة'],
         ]]);
 
-        $this->assertSame('هـ', $contractor->fresh()->classification);
+        $this->assertSame('خامسة', $contractor->fresh()->classification);
     }
 
     public function test_manual_value_is_kept_when_it_cannot_be_derived(): void
     {
-        $this->assertSame('ج', $this->contractor([], 'ج')->fresh()->classification);
+        $this->assertSame('ثالثة', $this->contractor([], 'ثالثة')->fresh()->classification);
 
         // درجة غير معروفة بجدول الدرجات: لا تخمين
-        $this->assertSame('د', $this->contractor([
+        $this->assertSame('رابعة', $this->contractor([
             ['field_lk_type' => 20, 'specialization_lk_type' => 20, 'classification' => 'غير معروفة'],
-        ], 'د')->fresh()->classification);
+        ], 'رابعة')->fresh()->classification);
+    }
+
+    public function test_legacy_letter_still_has_a_label(): void
+    {
+        $contractor = $this->contractor([], 'ب')->fresh();
+
+        $this->assertSame('درجة ثانية', $contractor->classification_label);
     }
 
     public function test_sync_command_is_dry_run_unless_fix(): void
@@ -75,22 +84,13 @@ class OverallClassificationDerivationTest extends TestCase
         $contractor = $this->contractor([
             ['field_lk_type' => 20, 'specialization_lk_type' => 20, 'classification' => 'ثالثة'],
         ]);
-        // سجل قديم بتصنيف لا يطابق تخصصاته (كما تركه الاستيراد) — يُكتب مباشرة لتجاوز الاشتقاق
-        DB::table('contractors')->where('id', $contractor->id)->update(['classification' => 'اولى أ']);
+        // سجل قديم بتصنيف لا يطابق تخصصاته (كما تركه الاستيراد، أو حرف قديم) — يُكتب مباشرة لتجاوز الاشتقاق
+        DB::table('contractors')->where('id', $contractor->id)->update(['classification' => 'ب']);
 
         $this->artisan('contractor:sync-overall-classification')->assertSuccessful();
-        $this->assertSame('اولى أ', $contractor->fresh()->classification);
+        $this->assertSame('ب', $contractor->fresh()->classification);
 
         $this->artisan('contractor:sync-overall-classification', ['--fix' => true])->assertSuccessful();
-        $this->assertSame('ج', $contractor->fresh()->classification);
-    }
-
-    public function test_catalog_exposes_grade_to_overall_map(): void
-    {
-        $this->getJson('/api/v1/app/specialties-catalog')
-            ->assertOk()
-            ->assertJsonPath('items.overall_by_grade.اولى أ', 'أ')
-            ->assertJsonPath('items.overall_by_grade.ثانية', 'ب')
-            ->assertJsonPath('items.overall_by_grade.خامسة', 'هـ');
+        $this->assertSame('ثالثة', $contractor->fresh()->classification);
     }
 }
