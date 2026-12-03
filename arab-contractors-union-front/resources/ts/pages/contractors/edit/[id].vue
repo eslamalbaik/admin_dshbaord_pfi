@@ -123,10 +123,26 @@ const specializationOptions = ref<Array<{ title: string, value: number }>>([])
 const fieldSpecializations = ref<Record<number, number[]>>({})
 const gradeOptions = ref<Array<{ title: string, value: string }>>([])
 const topTierFields = ref<number[]>([])
-// التصنيف العام (contractors.classification) — منفصل عن تصنيف كل مجال/تخصص، ويقدر المقاول
-// يعدّله من التطبيق (dashboard.vue: editClassification) لكن كان غير معروض إطلاقاً بفورم لوحة
-// الأدمن، فيبدو للأدمن أن تعديل المقاول من التطبيق "لم ينعكس" رغم نجاح الحفظ فعلياً (TASK-03).
+// التصنيف العام (contractors.classification) = أعلى درجة بين التخصصات، يشتقّه الخادم عند الحفظ
+// (Contractor::deriveOverallClassification). الحقل يُعرض محسوباً، ويبقى يدوياً فقط لو تعذّر
+// الاشتقاق (لا تخصصات، أو درجة ناقصة) — نفس شرط الخادم.
 const overallGradeOptions = ref<Array<{ title: string, value: string }>>([])
+const gradeLevels = ref<Record<string, number>>({})
+const overallByGrade = ref<Record<string, string>>({})
+
+const derivedClassification = computed(() => {
+  const specs = form.value.specialties
+  if (!specs.length || specs.some(s => gradeLevels.value[s.classification] === undefined))
+    return null
+  const best = specs.reduce((a, b) => gradeLevels.value[b.classification] < gradeLevels.value[a.classification] ? b : a)
+
+  return overallByGrade.value[best.classification] ?? null
+})
+
+watch(derivedClassification, v => {
+  if (v)
+    form.value.classification = v
+}, { immediate: true })
 
 const specializationOptionsFor = (fieldLkType: number | null) => {
   if (!fieldLkType || !fieldSpecializations.value[fieldLkType])
@@ -181,6 +197,8 @@ const fetchCatalog = async () => {
     gradeOptions.value = (items.grades ?? []).map((g: any) => ({ title: g.label, value: g.value }))
     topTierFields.value = (items.grades ?? []).find((g: any) => g.eligible_fields)?.eligible_fields ?? []
     overallGradeOptions.value = (items.overall_grades ?? []).map((g: any) => ({ title: g.label, value: g.value }))
+    gradeLevels.value = Object.fromEntries((items.grades ?? []).filter((g: any) => g.level != null).map((g: any) => [g.value, g.level]))
+    overallByGrade.value = items.overall_by_grade ?? {}
     if (items.upload_limits) uploadLimits.value = items.upload_limits
   } catch (err) {
     console.error('Failed to fetch specialties catalog', err)
@@ -1199,8 +1217,9 @@ const submit = async () => {
                 item-title="title"
                 item-value="value"
                 label="التصنيف العام"
-                clearable
-                hint="يقدر المقاول يعدّله من التطبيق أيضاً"
+                :clearable="!derivedClassification"
+                :readonly="!!derivedClassification"
+                :hint="derivedClassification ? 'يُحسب تلقائياً من أعلى درجة بالتخصصات' : 'يُحسب تلقائياً بعد تحديد درجات التخصصات'"
                 persistent-hint
                 :error-messages="validationErrors.classification"
               />

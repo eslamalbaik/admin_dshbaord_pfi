@@ -24,6 +24,19 @@ class Contractor extends Authenticatable
         'هـ' => 'درجة خامسة',
     ];
 
+    /**
+     * التصنيف العام = أعلى درجة بين تخصصاته: level درجة التخصص (contractor_grades، الأقل = الأعلى)
+     * يقابله حرف التصنيف العام. "اولى أ" و"اولى ب" كلتاهما درجة أولى.
+     */
+    public const OVERALL_CLASSIFICATION_BY_GRADE_LEVEL = [
+        1 => 'أ',
+        2 => 'أ',
+        3 => 'ب',
+        4 => 'ج',
+        5 => 'د',
+        6 => 'هـ',
+    ];
+
     protected $fillable = [
         'membership_number', 'name', 'name_en', 'address_en', 'authorized_person', 'authorized_person_title',
         'authorized_person_id_number', 'authorized_person_phone', 'authorized_person_whatsapp',
@@ -54,6 +67,20 @@ class Contractor extends Authenticatable
 
     protected static function booted(): void
     {
+        // التصنيف العام يُشتق من التخصصات — أي قيمة مُرسَلة تُستبدَل بالمشتقّة متى أمكن اشتقاقها.
+        // لا يُحسب إلا عند الإنشاء أو تغيّر التخصصات/التصنيف، حتى لا يتبدّل تصنيف سجل قديم
+        // بحفظ لا علاقة له به (لتلك السجلات: contractor:sync-overall-classification).
+        static::saving(function (self $contractor) {
+            if ($contractor->exists && ! $contractor->isDirty(['specialties', 'classification'])) {
+                return;
+            }
+            // null (لا تخصصات، أو درجة غير معروفة): تبقى القيمة اليدوية كما هي
+            $derived = $contractor->deriveOverallClassification();
+            if ($derived !== null) {
+                $contractor->classification = $derived;
+            }
+        });
+
         // تغيّر الاسم/العنوان الإنجليزي: النسخ الإنجليزية من شهاداته صارت قديمة — بنمسحها
         // وبتتولّد من جديد عند أول فتح (CertificateRequestController::englishFilePath).
         static::updated(function (self $contractor) {
@@ -246,6 +273,26 @@ class Contractor extends Authenticatable
         }
 
         return self::CLASSIFICATION_LABELS[$this->classification] ?? $this->classification;
+    }
+
+    /**
+     * حرف التصنيف العام من أعلى درجة بين التخصصات، أو null لو لا تخصصات أو فيها درجة غير
+     * معروفة بـ contractor_grades (نفس قاعدة MembershipFeeCalculator: لا تخمين).
+     */
+    public function deriveOverallClassification(): ?string
+    {
+        $levels = \App\Support\ContractorLookups::gradeLevels();
+        $best = null;
+
+        foreach ($this->specialties ?? [] as $spec) {
+            $level = $levels[$spec['classification'] ?? ''] ?? null;
+            if ($level === null) {
+                return null;
+            }
+            $best = $best === null ? $level : min($best, $level);
+        }
+
+        return $best === null ? null : (self::OVERALL_CLASSIFICATION_BY_GRADE_LEVEL[$best] ?? null);
     }
 
     /**
