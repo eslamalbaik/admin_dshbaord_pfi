@@ -70,8 +70,8 @@ class ContractorFeeFieldLockTest extends TestCase
 
         $fresh = $contractor->fresh();
 
-        // التصنيف كما هو — والحقل المشروع بنفس الطلب حُفظ فعلاً، فالرفض محصور بما يجب حصره
-        $this->assertSame('اولى أ', $fresh->classification);
+        // التصنيف كما هو (المشتق من "اولى أ") — والحقل المشروع بنفس الطلب حُفظ فعلاً، فالرفض محصور بما يجب حصره
+        $this->assertSame('أ', $fresh->classification);
         $this->assertSame('250000', $fresh->capital);
     }
 
@@ -109,7 +109,7 @@ class ContractorFeeFieldLockTest extends TestCase
         $fresh = $contractor->fresh();
         $this->assertSame('مالك جديد', $fresh->owner_name);
         $this->assertSame('شركة عادية', $fresh->legal_form);
-        $this->assertSame('اولى أ', $fresh->classification);
+        $this->assertSame('أ', $fresh->classification);
     }
 
     /** إرسال نفس القيمة المخزَّنة ليس محاولة تعديل — لا يجوز أن يُسجَّل كمحاولة. */
@@ -119,14 +119,17 @@ class ContractorFeeFieldLockTest extends TestCase
         $this->actingAsContractor($contractor);
 
         $this->postJson('/api/v1/contractor/auth/profile/update', [
-            'classification' => 'اولى أ',
+            'classification' => 'أ',
         ])->assertOk();
 
-        $this->assertSame('اولى أ', $contractor->fresh()->classification);
+        $this->assertSame('أ', $contractor->fresh()->classification);
     }
 
-    /** المسار الإداري يبقى قادراً — الإغلاق يخصّ بوابة المقاول وحدها. */
-    public function test_the_admin_route_can_still_set_the_classification(): void
+    /**
+     * المسار الإداري يغيّر التخصصات، والتصنيف العام يتبعها: أي تصنيف يدوي مُرسَل يُستبدَل
+     * بأعلى درجة بين التخصصات (Contractor::deriveOverallClassification).
+     */
+    public function test_the_admin_route_classification_follows_the_specialties(): void
     {
         $contractor = $this->contractor();
 
@@ -136,9 +139,9 @@ class ContractorFeeFieldLockTest extends TestCase
             'name'                => $contractor->name,
             'membership_number'   => $contractor->membership_number,
             'commercial_register' => '563960123',
-            'classification'      => 'ثانية',
+            'classification'      => 'هـ',
         ])->assertOk();
 
-        $this->assertSame('ثانية', $contractor->fresh()->classification);
+        $this->assertSame('أ', $contractor->fresh()->classification);
     }
 }

@@ -259,6 +259,12 @@ class SettingController extends Controller
             'field_specializations' => \App\Support\ContractorLookups::fieldSpecializationsMap(),
             'grades'                => \App\Support\ContractorLookups::gradesList(),
             'overall_grades'        => $overallGrades,
+            // [grade_code => حرف التصنيف العام] — التصنيف العام يُشتق من أعلى درجة بالتخصصات
+            // (Contractor::deriveOverallClassification)، فالواجهة تعرضه محسوباً بدل إدخاله.
+            'overall_by_grade'      => collect(\App\Support\ContractorLookups::gradeLevels())
+                ->map(fn ($level) => \App\Models\Contractor::OVERALL_CLASSIFICATION_BY_GRADE_LEVEL[$level] ?? null)
+                ->filter()
+                ->all(),
             // قيود رفع المستندات (TASK-16 #2) — تُقرأ من ini وقت التشغيل، فتعرض نماذج
             // المقاولين السقف الحقيقي بدل رقم ثابت بالواجهة يفارق إعداد الخادم.
             'upload_limits'         => \App\Support\UploadLimits::toArray(),
