@@ -22,10 +22,21 @@ class ContractorController extends Controller
         $query = Contractor::query();
 
         if ($request->filled('search')) {
-            $q = $request->search;
+            $q = trim($request->search);
             $phone = $this->normalizePhoneSearch($q);
-            $query->where(function ($qb) use ($q, $phone) {
-                $qb->where('name', 'like', "%{$q}%")
+            $words = preg_split('/\s+/u', $this->normalizeArabic($q), -1, PREG_SPLIT_NO_EMPTY);
+            $query->where(function ($qb) use ($q, $phone, $words) {
+                // بحث ذكي بالأسماء (الشركة، الإنجليزي، المفوّض): كل كلمة لازم تطلع بأي اسم منهم،
+                // بأي ترتيب، ومن غير ما يفرق أ/إ/آ/ا ولا ة/ه ولا ى/ي — "خالد ظاهر" بيلاقي "خالد فتحي ظاهر"
+                $qb->where(function ($all) use ($words) {
+                    foreach ($words as $word) {
+                        $all->where(function ($any) use ($word) {
+                            foreach (['name', 'name_en', 'authorized_person'] as $col) {
+                                $any->orWhereRaw($this->normalizedArabicSql($col) . ' LIKE ?', ["%{$word}%"]);
+                            }
+                        });
+                    }
+                })
                    ->orWhere('license_number', 'like', "%{$q}%")
                    ->orWhere('email', 'like', "%{$q}%")
                    ->orWhere('membership_number', 'like', "%{$q}%")
@@ -101,6 +112,24 @@ class ContractorController extends Controller
         $d = ltrim($d, '0');
 
         return strlen($d) >= 4 ? $d : null;
+    }
+
+    // توحيد الحروف اللي بتنكتب بأكثر من شكل — نفس الاستبدالات بـ normalizedArabicSql() لازم يبقوا متطابقين
+    private const ARABIC_VARIANTS = ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ة' => 'ه', 'ى' => 'ي', 'ـ' => ''];
+
+    private function normalizeArabic(string $s): string
+    {
+        return strtr($s, self::ARABIC_VARIANTS);
+    }
+
+    private function normalizedArabicSql(string $col): string
+    {
+        $sql = $col;
+        foreach (self::ARABIC_VARIANTS as $from => $to) {
+            $sql = "REPLACE({$sql}, '{$from}', '{$to}')";
+        }
+
+        return $sql;
     }
 
     // رقم مكتوب بدون لاحقة ("184") يُكمَل إلى "184_g" قبل التحقق — كل الأرقام بصيغة _g
