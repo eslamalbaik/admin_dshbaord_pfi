@@ -13,8 +13,9 @@ class Contractor extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     /**
-     * مسميات التصنيف الرسمية (REQ-07) — الحرف المخزّن في قاعدة البيانات
-     * يقابله المسمى الرسمي المعتمد في شبكة المدار.
+     * مسميات التصنيف بالأحرف القديمة (REQ-07). التصنيف العام صار يُخزَّن برمز الدرجة نفسه
+     * (contractor_grades.code، مثل "ثانية" — deriveOverallClassification)، وهذه تبقى لسجلات
+     * قديمة لم تُحدَّث بعد ولخيارات overall_grades.
      */
     public const CLASSIFICATION_LABELS = [
         'أ'  => 'درجة أولى',
@@ -22,19 +23,6 @@ class Contractor extends Authenticatable
         'ج'  => 'درجة ثالثة',
         'د'  => 'درجة رابعة',
         'هـ' => 'درجة خامسة',
-    ];
-
-    /**
-     * التصنيف العام = أعلى درجة بين تخصصاته: level درجة التخصص (contractor_grades، الأقل = الأعلى)
-     * يقابله حرف التصنيف العام. "اولى أ" و"اولى ب" كلتاهما درجة أولى.
-     */
-    public const OVERALL_CLASSIFICATION_BY_GRADE_LEVEL = [
-        1 => 'أ',
-        2 => 'أ',
-        3 => 'ب',
-        4 => 'ج',
-        5 => 'د',
-        6 => 'هـ',
     ];
 
     protected $fillable = [
@@ -272,12 +260,14 @@ class Contractor extends Authenticatable
             return null;
         }
 
-        return self::CLASSIFICATION_LABELS[$this->classification] ?? $this->classification;
+        return self::CLASSIFICATION_LABELS[$this->classification]
+            ?? \App\Support\ContractorLookups::specialtyGradeLabels()[$this->classification]
+            ?? $this->classification;
     }
 
     /**
-     * حرف التصنيف العام من أعلى درجة بين التخصصات، أو null لو لا تخصصات أو فيها درجة غير
-     * معروفة بـ contractor_grades (نفس قاعدة MembershipFeeCalculator: لا تخمين).
+     * رمز أعلى درجة بين التخصصات (الأقل level بـ contractor_grades)، أو null لو لا تخصصات أو
+     * فيها درجة غير معروفة (نفس قاعدة MembershipFeeCalculator: لا تخمين).
      */
     public function deriveOverallClassification(): ?string
     {
@@ -285,14 +275,16 @@ class Contractor extends Authenticatable
         $best = null;
 
         foreach ($this->specialties ?? [] as $spec) {
-            $level = $levels[$spec['classification'] ?? ''] ?? null;
-            if ($level === null) {
+            $code = $spec['classification'] ?? '';
+            if (! isset($levels[$code])) {
                 return null;
             }
-            $best = $best === null ? $level : min($best, $level);
+            if ($best === null || $levels[$code] < $levels[$best]) {
+                $best = $code;
+            }
         }
 
-        return $best === null ? null : (self::OVERALL_CLASSIFICATION_BY_GRADE_LEVEL[$best] ?? null);
+        return $best;
     }
 
     /**

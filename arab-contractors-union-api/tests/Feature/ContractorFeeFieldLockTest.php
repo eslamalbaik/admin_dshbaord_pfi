@@ -70,8 +70,8 @@ class ContractorFeeFieldLockTest extends TestCase
 
         $fresh = $contractor->fresh();
 
-        // التصنيف كما هو (المشتق من "اولى أ") — والحقل المشروع بنفس الطلب حُفظ فعلاً، فالرفض محصور بما يجب حصره
-        $this->assertSame('أ', $fresh->classification);
+        // التصنيف كما هو (أعلى درجة: "اولى أ") — والحقل المشروع بنفس الطلب حُفظ فعلاً، فالرفض محصور بما يجب حصره
+        $this->assertSame('اولى أ', $fresh->classification);
         $this->assertSame('250000', $fresh->capital);
     }
 
@@ -109,7 +109,7 @@ class ContractorFeeFieldLockTest extends TestCase
         $fresh = $contractor->fresh();
         $this->assertSame('مالك جديد', $fresh->owner_name);
         $this->assertSame('شركة عادية', $fresh->legal_form);
-        $this->assertSame('أ', $fresh->classification);
+        $this->assertSame('اولى أ', $fresh->classification);
     }
 
     /** إرسال نفس القيمة المخزَّنة ليس محاولة تعديل — لا يجوز أن يُسجَّل كمحاولة. */
@@ -119,10 +119,10 @@ class ContractorFeeFieldLockTest extends TestCase
         $this->actingAsContractor($contractor);
 
         $this->postJson('/api/v1/contractor/auth/profile/update', [
-            'classification' => 'أ',
+            'classification' => 'اولى أ',
         ])->assertOk();
 
-        $this->assertSame('أ', $contractor->fresh()->classification);
+        $this->assertSame('اولى أ', $contractor->fresh()->classification);
     }
 
     /**
@@ -139,9 +139,9 @@ class ContractorFeeFieldLockTest extends TestCase
             'name'                => $contractor->name,
             'membership_number'   => $contractor->membership_number,
             'commercial_register' => '563960123',
-            'classification'      => 'هـ',
+            'classification'      => 'خامسة',
         ])->assertOk();
 
-        $this->assertSame('أ', $contractor->fresh()->classification);
+        $this->assertSame('اولى أ', $contractor->fresh()->classification);
     }
 }

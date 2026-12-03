@@ -159,20 +159,19 @@ const specializationOptions = ref<Array<{ title: string, value: number }>>([])
 const fieldSpecializations = ref<Record<number, number[]>>({})
 const gradeOptions = ref<Array<{ title: string, value: string }>>([])
 const topTierFields = ref<number[]>([])
-// التصنيف العام (contractors.classification) = أعلى درجة بين التخصصات، يشتقّه الخادم عند الحفظ
-// (Contractor::deriveOverallClassification). الحقل يُعرض محسوباً، ويبقى يدوياً فقط لو تعذّر
-// الاشتقاق (لا تخصصات، أو درجة ناقصة) — نفس شرط الخادم.
+// التصنيف العام (contractors.classification) = رمز أعلى درجة بين التخصصات، يشتقّه الخادم عند
+// الحفظ (Contractor::deriveOverallClassification). الحقل يُعرض محسوباً، ويبقى يدوياً فقط لو
+// تعذّر الاشتقاق (لا تخصصات، أو درجة ناقصة) — نفس شرط الخادم. الأحرف (overall_grades) تبقى
+// بالخيارات لسجلات قديمة محفوظة بها.
 const overallGradeOptions = ref<Array<{ title: string, value: string }>>([])
 const gradeLevels = ref<Record<string, number>>({})
-const overallByGrade = ref<Record<string, string>>({})
 
 const derivedClassification = computed(() => {
   const specs = form.value.specialties
   if (!specs.length || specs.some(s => gradeLevels.value[s.classification] === undefined))
     return null
-  const best = specs.reduce((a, b) => gradeLevels.value[b.classification] < gradeLevels.value[a.classification] ? b : a)
 
-  return overallByGrade.value[best.classification] ?? null
+  return specs.reduce((a, b) => gradeLevels.value[b.classification] < gradeLevels.value[a.classification] ? b : a).classification
 })
 
 watch(derivedClassification, v => {
@@ -234,7 +233,6 @@ const fetchCatalog = async () => {
     topTierFields.value = (items.grades ?? []).find((g: any) => g.eligible_fields)?.eligible_fields ?? []
     overallGradeOptions.value = (items.overall_grades ?? []).map((g: any) => ({ title: g.label, value: g.value }))
     gradeLevels.value = Object.fromEntries((items.grades ?? []).filter((g: any) => g.level != null).map((g: any) => [g.value, g.level]))
-    overallByGrade.value = items.overall_by_grade ?? {}
     if (items.upload_limits) uploadLimits.value = items.upload_limits
   } catch (err) {
     console.error('Failed to fetch specialties catalog', err)
@@ -1262,7 +1260,7 @@ const submit = async () => {
             >
               <VSelect
                 v-model="form.classification"
-                :items="overallGradeOptions"
+                :items="[...gradeOptions, ...overallGradeOptions]"
                 item-title="title"
                 item-value="value"
                 label="التصنيف العام"
