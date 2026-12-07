@@ -638,7 +638,6 @@ a.pub-tb-item:hover { color: #fff; text-decoration: underline; }
   .pub-hamburger { display: flex; }
   .pub-nb-actions { display: none; }
 }
-</style>
 /* الجوالات الصغيرة (320px): الإيميل + الهاتف + 3 أيقونات تحتاج ~350px فكانت بتعمل تمرير أفقي لكل الصفحات */
 @media (max-width: 380px) {
   .pub-container { padding: 0 12px; }
@@ -651,3 +650,4 @@ a.pub-tb-item:hover { color: #fff; text-decoration: underline; }
   .pub-brand-name { font-size: .85rem; white-space: normal; }
   .pub-brand-logo { height: 52px; }
 }
+</style>
