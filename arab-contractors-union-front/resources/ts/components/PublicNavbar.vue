@@ -639,3 +639,15 @@ a.pub-tb-item:hover { color: #fff; text-decoration: underline; }
   .pub-nb-actions { display: none; }
 }
 </style>
+/* الجوالات الصغيرة (320px): الإيميل + الهاتف + 3 أيقونات تحتاج ~350px فكانت بتعمل تمرير أفقي لكل الصفحات */
+@media (max-width: 380px) {
+  .pub-container { padding: 0 12px; }
+  .pub-topbar-inner { gap: .6rem; font-size: .72rem; }
+  .pub-tb-item { gap: .3rem; }
+  .pub-tb-item svg { width: 13px; height: 13px; }
+  .pub-tb-social { gap: .2rem; }
+  .pub-tb-soc { width: 22px; height: 22px; }
+  .pub-brand { flex-shrink: 1; min-width: 0; gap: .5rem; }
+  .pub-brand-name { font-size: .85rem; white-space: normal; }
+  .pub-brand-logo { height: 52px; }
+}
