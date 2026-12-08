@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import PublicSocialIcon from '@/components/PublicSocialIcon.vue'
+import PublicAppDownloadDialog from '@/components/PublicAppDownloadDialog.vue'
+import { storeUrlForDevice } from '@/utils/mobileApp'
 import { PUBLIC_SOCIAL_LINKS } from '@/utils/publicSocialLinks'
 import { ref } from 'vue'
 import { Clock, Mail, MapPin, Phone } from 'lucide-vue-next'
@@ -13,10 +15,10 @@ const unionLinks = [
 ]
 
 const serviceLinks = [
-  { label: 'طلب شهادة عضوية', href: '/contractor/login' },
-  { label: 'طلب شهادة تصنيف', href: '/contractor/login' },
+  { label: 'طلب شهادة عضوية', href: '/contractor/login', app: true },
+  { label: 'طلب شهادة تصنيف', href: '/contractor/login', app: true },
   { label: 'التحقق من الشهادة', href: '/landing/verify-certificate' },
-  { label: 'الذمم المالية', href: '/contractor/login' },
+  { label: 'الذمم المالية', href: '/contractor/login', app: true },
   { label: 'دليل شركات المقاولات', href: '/landing/members' },
 ]
 
@@ -31,6 +33,14 @@ const branches = {
   westbank: { address: 'رام الله - شارع الإرسال', phone: '+970-2-2987654', email: 'info@pcu.ps' },
 }
 const branch = ref<keyof typeof branches>('gaza')
+
+// خدمات المقاول (شهادات، ذمم) من التطبيق: نفس زر "دخول المقاول" بالهيدر — متجر الجهاز على الموبايل، ونافذة QR على الكمبيوتر
+const showAppDialog = ref(false)
+function openApp() {
+  const storeUrl = storeUrlForDevice()
+  if (storeUrl) { window.location.href = storeUrl; return }
+  showAppDialog.value = true
+}
 </script>
 
 <template>
@@ -45,7 +55,7 @@ const branch = ref<keyof typeof branches>('gaza')
           </div>
         </div>
         <p class="pub-footer-bio">
-          نحن المظلة المهنية والوطنية الجامعة لشركات المقاولات الفلسطينية، نعمل على تمثيل مصالحها، وتطوير قدراتها، وتعزيز دورها في التنمية الوطنية وإعادة الإعمار، وحماية حقوق أعضائها منذ تأسيس الاتحاد عام 1994.
+          المظلة المهنية والوطنية الجامعة لشركات المقاولات، يعمل على تمثيل مصالحها، وتطوير قدراتها، وتعزيز دورها في التنمية الوطنية وإعادة الإعمار، وحماية حقوق أعضائه منذ التأسيس عام 1994م.
         </p>
         <div class="pub-footer-social">
           <a v-for="s in PUBLIC_SOCIAL_LINKS" :key="s.key" :href="s.href" target="_blank" rel="noopener noreferrer" class="pub-fsoc" :aria-label="s.label">
@@ -61,7 +71,10 @@ const branch = ref<keyof typeof branches>('gaza')
 
       <nav class="pub-footer-col" aria-label="خدماتك">
         <h4 class="pub-footer-col-h">خدماتك</h4>
-        <RouterLink v-for="l in serviceLinks" :key="l.label" :to="l.href" class="pub-footer-link">{{ l.label }}</RouterLink>
+        <template v-for="l in serviceLinks" :key="l.label">
+          <a v-if="l.app" href="#" class="pub-footer-link" @click.prevent="openApp">{{ l.label }}</a>
+          <RouterLink v-else :to="l.href" class="pub-footer-link">{{ l.label }}</RouterLink>
+        </template>
       </nav>
 
       <div class="pub-footer-col pub-footer-contact-col">
@@ -89,6 +102,7 @@ const branch = ref<keyof typeof branches>('gaza')
       </div>
     </div>
   </footer>
+  <PublicAppDownloadDialog v-model="showAppDialog" />
 </template>
 
 <style scoped>
