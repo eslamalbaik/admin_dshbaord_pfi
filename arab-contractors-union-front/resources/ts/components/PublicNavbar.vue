@@ -2,10 +2,12 @@
 import PublicSocialIcon from '@/components/PublicSocialIcon.vue'
 import { PUBLIC_SOCIAL_LINKS } from '@/utils/publicSocialLinks'
 import { isPageHidden } from '@/utils/hiddenPages'
+import { storeUrlForDevice } from '@/utils/mobileApp'
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { Menu, X, ChevronDown, LayoutDashboard, User, LogOut, Bell, Mail, Phone, MapPin } from 'lucide-vue-next'
 import PublicLoginButton from '@/components/PublicLoginButton.vue'
+import PublicAppDownloadDialog from '@/components/PublicAppDownloadDialog.vue'
 import axios from 'axios'
 
 const BASE = import.meta.env.VITE_API_BASE_URL ?? ''
@@ -211,8 +213,12 @@ async function markNotificationRead(n: AppNotification) {
   } catch {}
 }
 
+// زر "دخول المقاول": على أندرويد/آيفون بيفتح التطبيق بالمتجر المناسب، وعلى الكمبيوتر بتظهر نافذة فيها المتجرين مع QR
+const showAppDialog = ref(false)
 function handleRegisterClick() {
-  router.push('/contractor/login')
+  const storeUrl = storeUrlForDevice()
+  if (storeUrl) { window.location.href = storeUrl; return }
+  showAppDialog.value = true
 }
 
 function handleLogout() {
@@ -375,6 +381,7 @@ onUnmounted(() => {
       </Transition>
       </div>
     </nav>
+    <PublicAppDownloadDialog v-model="showAppDialog" />
   </div>
 </template>
 
