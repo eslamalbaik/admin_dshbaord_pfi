@@ -591,7 +591,7 @@ onMounted(() => {
 /* Responsive */
 @media (max-width: 900px) {
   .news-layout { grid-template-columns: 1fr; }
-  .news-aside { order: -1; position: static; }
+  .news-aside { order: 1; position: static; }
   .filters-inner { flex-direction: column; align-items: stretch; }
   .search-input { min-width: auto; width: 100%; }
 }
