@@ -22,8 +22,13 @@ function recursiveLayouts(route: RouteRecordRaw): RouteRecordRaw {
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to) {
-    if (to.hash)
-      return { el: to.hash, behavior: 'smooth', top: 60 }
+    if (to.hash) {
+      // vue-router ما بيحترمش scroll-margin-top، فنقرأه بنفسنا (الهيدر الثابت بيغطي الأعلى)
+      const target = document.getElementById(to.hash.slice(1))
+      const scrollMargin = target ? Number.parseFloat(getComputedStyle(target).scrollMarginTop) : 0
+
+      return { el: to.hash, behavior: 'smooth', top: scrollMargin || 60 }
+    }
 
     return { top: 0 }
   },

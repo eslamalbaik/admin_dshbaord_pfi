@@ -126,7 +126,7 @@ const lastUpdated = computed(() => {
 .toc-skeleton { height: 1rem; background: #e5e7eb; border-radius: 6px; margin-bottom: .6rem; animation: pulse 1.4s ease-in-out infinite; }
 
 .legal-intro { background: #e8eaf6; border: 1.5px solid #c5cae9; border-radius: 12px; padding: 1.25rem 1.5rem; font-size: .92rem; color: #1a237e; line-height: 1.85; margin-bottom: 2.5rem; }
-.legal-sec { margin-bottom: 2.5rem; }
+.legal-sec { margin-bottom: 2.5rem; scroll-margin-top: calc(var(--pub-nav-h, 125px) + 1rem); }
 .legal-sec h2 { font-family: 'Tajawal', 'Cairo', sans-serif; font-size: 1.1rem; font-weight: 800; color: #0d1b3e; margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 2px solid #e5e7eb; }
 .legal-sec p { font-size: .92rem; color: #4b5563; line-height: 1.9; margin-bottom: .875rem; }
 .legal-sec ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: .5rem; margin-bottom: .875rem; }

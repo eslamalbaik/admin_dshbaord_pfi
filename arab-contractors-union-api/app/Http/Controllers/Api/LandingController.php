@@ -185,6 +185,22 @@ class LandingController extends Controller
         return true;
     }
 
+    /**
+     * لو نص البحث رقم عضوية (567 أو 567_g) وفي عضو رقمه يطابقه تماماً، بنعرضه لحاله بدل كل من
+     * بيبدأ رقمه أو جواله أو أي حقل آخر بنفس الأرقام.
+     */
+    private static function preferExactNumber($items, string $q)
+    {
+        $key = fn (string $n) => preg_replace('/_g$/i', '', strtr(trim($n), ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']));
+        $k = $key($q);
+        if ($k === '' || ! ctype_digit($k)) {
+            return $items;
+        }
+        $exact = $items->filter(fn ($m) => $key((string) ($m['membership_number'] ?? '')) === $k);
+
+        return $exact->isNotEmpty() ? $exact : $items;
+    }
+
     /** تطبيع اسم عربي للمقارنة فقط: أسماء المجالات تختلف بحرف بين قاعدة الإنتاج وstaging ("طرق" = "الطرق"، "ابنية" = "الأبنية"). */
     private static function normalizeName(string $s): string
     {
@@ -250,6 +266,7 @@ class LandingController extends Controller
             ->filter(fn ($m) => self::matchesSearch($m, $q))
             ->map(fn ($m) => $m + ['authorized_person' => null, 'phone_is_mobile' => false, 'phone' => null, 'logo_url' => null, 'member_since' => null, 'specializations' => []])
             ->values();
+        $items = self::preferExactNumber($items, $q)->values();
 
         return $this->paginated(new LengthAwarePaginator(
             $items->forPage($f['page'], $f['perPage'])->values()->all(), $items->count(), $f['perPage'], $f['page'],
@@ -346,6 +363,7 @@ class LandingController extends Controller
         // لو في شركات اسمها نفسه بيطابق البحث نعرضها لحالها؛ المطابقة على باقي الحقول
         // (المفوض، المجالات...) بتوزّع كلمات البحث على حقول مختلفة وبتطلّع شركات ما إلها علاقة
         if ($search !== '') {
+            $items = self::preferExactNumber($items, $search);
             $byName = $items->filter(fn ($m) => self::matchesSearch(['name' => $m['name']], $search));
             if ($byName->isNotEmpty()) {
                 $items = $byName;
