@@ -28,6 +28,7 @@ const FIELD_LABELS: Record<string, string> = {
   contractors_created: 'مقاولون جدد',
   companies_total: 'إجمالي الشركات',
   is_frozen: 'تجميد الحساب',
+  is_test: 'حساب تجريبي',
   equipment_banned_at: 'تاريخ حظر المعدّات',
 
   // المبالغ والدفعات

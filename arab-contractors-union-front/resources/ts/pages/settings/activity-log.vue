@@ -102,6 +102,8 @@ const fetchLogs = async () => {
 const actionLabels: Record<string, string> = {
   'contractor.frozen': 'تجميد حساب مقاول',
   'contractor.unfrozen': 'رفع تجميد حساب مقاول',
+  'contractor.marked_test': 'تعليم حساب مقاول كتجريبي',
+  'contractor.unmarked_test': 'إلغاء تعليم حساب مقاول كتجريبي',
   'contractor.equipment_banned': 'حظر معدّات مقاول من السوق',
   'contractor.equipment_unbanned': 'رفع حظر معدّات مقاول',
   'certificate.admin_issued_membership': 'إصدار شهادة عضوية يدوياً',

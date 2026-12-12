@@ -17,8 +17,8 @@ class AuditMembershipNumbers extends Command
     {
         $invalid = Contractor::withTrashed()
             ->whereNotNull('membership_number')
-            ->get(['id', 'membership_number', 'name'])
-            ->filter(fn ($c) => ! MembershipNumber::isValid($c->membership_number));
+            ->get(['id', 'membership_number', 'name', 'is_test'])
+            ->filter(fn ($c) => ! ($c->is_test ? MembershipNumber::isTestNumber($c->membership_number) : MembershipNumber::isValid($c->membership_number)));
 
         if ($invalid->isEmpty()) {
             $this->info('كل أرقام العضوية سليمة وفق الهيكلية المعتمدة ✔');

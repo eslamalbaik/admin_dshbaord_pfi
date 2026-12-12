@@ -366,7 +366,9 @@ const stepHasServerError = (s: number) =>
   Object.keys(validationErrors.value).some(k => stepOfField(k) === s)
 
 const filled = (v: any) => v !== null && v !== undefined && String(v).trim() !== ''
-const membershipValid = (v: string) => /^[0-9]+(_g)?$/.test(v ?? '') && Number.parseInt(v) >= 1
+// الحسابات التجريبية رقمها برا تسلسل المقاولين: T1، T2...
+const isTestNumber = (v: string) => /^T[1-9][0-9]*$/.test(v ?? '')
+const membershipValid = (v: string) => isTestNumber(v) || (/^[0-9]+(_g)?$/.test(v ?? '') && Number.parseInt(v) >= 1)
 
 // الحقول التي يرفض الخادم الحفظ بدونها — نفس قاعدة صفحة التسجيل.
 const blockingMissing = (s: number): string[] => {
@@ -707,6 +709,7 @@ const submit = async () => {
                     v => !!v || 'رقم العضوية مطلوب',
                     v => {
                       // كل الأرقام بصيغة _g — الرقم بدون لاحقة يُكمَل تلقائياً في الخادم
+                      if (isTestNumber(v)) return true
                       if (/^[0-9]+(_g)?$/.test(v)) return parseInt(v) >= 1 || 'رقم العضوية يجب أن يكون 1 أو أكثر'
                       return 'صيغة غير صحيحة (مثال: 184_g)'
                     }

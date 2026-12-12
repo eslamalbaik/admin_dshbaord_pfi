@@ -92,13 +92,20 @@ class ContractorDirectoryTest extends TestCase
             ->assertJsonStructure(['items' => ['fields', 'grades', 'statuses']]);
     }
 
-    public function test_hidden_test_record_is_not_listed(): void
+    public function test_test_accounts_are_hidden_from_directory_search_and_member_count(): void
     {
-        $this->contractor('test', '936_g');
+        $this->contractor('شركة تجريبية للاختبار', '936_g', 'active', ['is_test' => true]);
         $this->contractor('شركة حقيقية', '937_g');
 
         $this->getJson('/api/v1/contractors-directory')
             ->assertOk()->assertJsonCount(1, 'items')->assertJsonPath('items.0.membership_number', '937_g');
+        $this->getJson('/api/v1/contractors-directory?search=936')
+            ->assertOk()->assertJsonCount(0, 'items');
+        $this->getJson('/api/v1/contractors-directory?search=تجريبية')
+            ->assertOk()->assertJsonCount(0, 'items');
+
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->getJson('/api/v1/landing/home')->assertOk()->assertJsonPath('items.stats.members_count', 1);
     }
 
     public function test_staging_host_reads_production_public_directory(): void
@@ -107,7 +114,6 @@ class ContractorDirectoryTest extends TestCase
         \Illuminate\Support\Facades\Http::fake(['api-production.pcuorg.cloud/*' => \Illuminate\Support\Facades\Http::response([
             'items' => [
                 ['name' => 'شركة إنتاج', 'membership_number' => '575_g', 'membership_status' => 'active', 'status_label' => 'عضوية سارية', 'city' => null, 'fields' => [['name' => 'طرق', 'grades' => ['الدرجة الثانية']]]],
-                ['name' => 'test', 'membership_number' => '936_g', 'membership_status' => 'active', 'status_label' => 'عضوية سارية', 'city' => null, 'fields' => []],
             ],
             'meta' => ['last_page' => 1],
         ])]);

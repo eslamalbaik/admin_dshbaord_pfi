@@ -15,11 +15,11 @@ class CreateTestContractor extends Command
                             {--phone= : رقم جوال محدّد (افتراضياً عشوائي 0599...)}
                             {--unactivated : إنشاء حساب غير مفعّل (بلا كلمة مرور/بلا تفعيل جوال) لاختبار تدفق التسجيل}';
 
-    protected $description = 'إنشاء مقاول اختباري برقم عضوية جديد (هيكلية 928_g فما فوق) — جاهز للدخول، أو غير مفعّل لاختبار التسجيل عبر --unactivated';
+    protected $description = 'إنشاء مقاول اختباري (حساب تجريبي برقم T1، T2... برا تسلسل المقاولين، ما بيظهر بدليل الأعضاء) — جاهز للدخول، أو غير مفعّل لاختبار التسجيل عبر --unactivated';
 
     public function handle(): int
     {
-        $membershipNumber = Contractor::nextMembershipNumber();
+        $membershipNumber = Contractor::nextTestMembershipNumber();
         $password         = $this->option('password');
         $unactivated      = (bool) $this->option('unactivated');
         $phone            = $this->option('phone') ?: '0599' . mt_rand(100000, 999999);
@@ -40,6 +40,7 @@ class CreateTestContractor extends Command
             'city'                => 'غزة',
             'status'              => 'active',
             'is_frozen'           => false,
+            'is_test'             => true,
             'profile_completed'   => ! $unactivated,
             // حساب غير مفعّل: بلا كلمة مرور وبلا تفعيل جوال → يمرّ بتدفق التسجيل (verify-identity)
             'phone_verified_at'   => $unactivated ? null : now(),

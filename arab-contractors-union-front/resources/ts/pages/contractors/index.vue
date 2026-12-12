@@ -10,6 +10,7 @@ definePage({ meta: { requiresAdmin: true, adminOnly: true } })
 const search = ref('')
 const statusFilter = ref('')
 const accountStatusFilter = ref('')
+const testFilter = ref('')
 const page = ref(1)
 const itemsPerPage = ref(10)
 const total = ref(0)
@@ -59,12 +60,18 @@ const accountStatusOptions = [
   { title: 'لم يفتح بعد', value: '0' },
 ]
 
+const testFilterOptions = [
+  { title: 'الكل', value: '' },
+  { title: 'حقيقية فقط', value: '0' },
+  { title: 'تجريبية فقط', value: '1' },
+]
+
 const fetchContractors = async () => {
   loading.value = true
   fetchError.value = ''
   try {
     const { data } = await api.get('/api/v1/contractors', {
-      params: { search: search.value, status: statusFilter.value, has_app_account: accountStatusFilter.value, page: page.value, per_page: itemsPerPage.value },
+      params: { search: search.value, status: statusFilter.value, has_app_account: accountStatusFilter.value, is_test: testFilter.value, page: page.value, per_page: itemsPerPage.value },
     })
     contractors.value = data.items || []
     total.value = data.meta?.total || contractors.value.length
@@ -87,7 +94,7 @@ const exportContractors = async () => {
   exporting.value = true
   try {
     const { data } = await api.get('/api/v1/contractors', {
-      params: { search: search.value, status: statusFilter.value, has_app_account: accountStatusFilter.value, per_page: 10000 },
+      params: { search: search.value, status: statusFilter.value, has_app_account: accountStatusFilter.value, is_test: testFilter.value, per_page: 10000 },
     })
     const rows: any[] = data.items || []
 
@@ -332,6 +339,30 @@ const toggleFreeze = (contractor: any) => {
     return
   }
   freezeConfirmTarget.value = contractor
+}
+
+// ── حساب تجريبي — بيضل شغال بالتطبيق عادي، بس ما بيظهر بدليل "أعضاء الاتحاد" العام ولا ببحثه.
+const testUpdating = ref<number | null>(null)
+const testConfirmTarget = ref<any>(null)
+
+const setTestAccount = async (contractor: any) => {
+  const isTest = !contractor.is_test
+  testUpdating.value = contractor.id
+  try {
+    // تغيير النوع بيغيّر رقم العضوية كمان (T1 للتجريبي، رقم المقاول التالي للحقيقي) — وهو رقم الدخول للتطبيق
+    const { data } = await api.patch(`/api/v1/contractors/${contractor.id}/test-account`, { is_test: isTest })
+    contractor.is_test = isTest
+    contractor.membership_number = data?.items?.membership_number ?? contractor.membership_number
+    notify(data?.message ?? 'تم التحديث.')
+  }
+  catch (err: any) {
+    console.error(err)
+    notify(err?.response?.data?.message ?? 'تعذّر تحديث الحساب التجريبي.', 'error')
+  }
+  finally {
+    testUpdating.value = null
+    testConfirmTarget.value = null
+  }
 }
 
 const openDetails = async (contractor: any) => {
@@ -618,6 +649,16 @@ const documentUrl = (key: string) => detailsTarget.value?.[`${key}_url`] ?? deta
           style="max-width:170px"
           @update:model-value="page = 1; fetchContractors()"
         />
+        <VSelect
+          v-model="testFilter"
+          :items="testFilterOptions"
+          item-title="title"
+          item-value="value"
+          label="نوع الحساب"
+          density="compact"
+          style="max-width:160px"
+          @update:model-value="page = 1; fetchContractors()"
+        />
       </VCardText>
 
       <VDataTableServer
@@ -661,6 +702,9 @@ const documentUrl = (key: string) => detailsTarget.value?.[`${key}_url`] ?? deta
             <VChip v-if="item.is_frozen" color="info" size="small" label prepend-icon="tabler-snowflake" title="الحساب مجمّد — لا يقدر يدخل التطبيق">
               مجمّد
             </VChip>
+            <VChip v-if="item.is_test" color="warning" size="small" label prepend-icon="tabler-flask" title="حساب تجريبي — لا يظهر في دليل أعضاء الاتحاد بالموقع">
+              تجريبي
+            </VChip>
           </div>
         </template>
 
@@ -689,6 +733,15 @@ const documentUrl = (key: string) => detailsTarget.value?.[`${key}_url`] ?? deta
             :title="item.is_frozen ? 'رفع التجميد' : 'تجميد الحساب'"
           >
             <VIcon :icon="item.is_frozen ? 'tabler-snowflake-off' : 'tabler-snowflake'" />
+          </VBtn>
+          <VBtn v-if="$can('contractors.list', 'update')"
+            icon size="small" variant="text"
+            :color="item.is_test ? 'warning' : 'default'"
+            :loading="testUpdating === item.id"
+            @click="testConfirmTarget = item"
+            :title="item.is_test ? 'إلغاء تعليمه كحساب تجريبي' : 'تعليمه كحساب تجريبي (يخفيه من دليل الأعضاء)'"
+          >
+            <VIcon :icon="item.is_test ? 'tabler-flask-off' : 'tabler-flask'" />
           </VBtn>
           <VBtn v-if="$can('contractors.list', 'delete')" icon size="small" variant="text" color="error" @click="openDelete(item)" title="حذف">
             <VIcon icon="tabler-trash" />
@@ -1027,6 +1080,26 @@ const documentUrl = (key: string) => detailsTarget.value?.[`${key}_url`] ?? deta
           <VSpacer />
           <VBtn variant="tonal" @click="statusConfirm = null">إلغاء</VBtn>
           <VBtn :color="statusConfirm.status === 'active' ? 'success' : 'warning'" :loading="statusUpdating === statusConfirm.contractor.id" @click="confirmStatusChange">تأكيد التغيير</VBtn>
+        </VCardActions>
+      </VCard>
+    </VDialog>
+
+    <!-- Test Account Confirm Dialog — بيغيّر رقم العضوية (رقم الدخول للتطبيق) -->
+    <VDialog :model-value="!!testConfirmTarget" max-width="460" @update:model-value="testConfirmTarget = null">
+      <VCard v-if="testConfirmTarget" style="font-family:Cairo,sans-serif">
+        <VCardTitle>{{ testConfirmTarget.is_test ? 'إلغاء تعليم الحساب كتجريبي' : 'تعليم الحساب كتجريبي' }}</VCardTitle>
+        <VCardText v-if="!testConfirmTarget.is_test">
+          سيُخفى <strong>{{ testConfirmTarget.name }}</strong> من دليل أعضاء الاتحاد وبحثه بالموقع، ويتغيّر رقم عضويته
+          من <strong>{{ testConfirmTarget.membership_number }}</strong> إلى رقم تجريبي (T1، T2...) خارج تسلسل المقاولين —
+          ويصبح هو رقم الدخول للتطبيق.
+        </VCardText>
+        <VCardText v-else>
+          سيظهر <strong>{{ testConfirmTarget.name }}</strong> في دليل أعضاء الاتحاد، ويأخذ رقم عضوية المقاول التالي
+          بدل <strong>{{ testConfirmTarget.membership_number }}</strong> — ويصبح هو رقم الدخول للتطبيق.
+        </VCardText>
+        <VCardActions class="justify-end">
+          <VBtn variant="tonal" @click="testConfirmTarget = null">إلغاء</VBtn>
+          <VBtn color="warning" :loading="testUpdating === testConfirmTarget.id" @click="setTestAccount(testConfirmTarget)">تأكيد</VBtn>
         </VCardActions>
       </VCard>
     </VDialog>

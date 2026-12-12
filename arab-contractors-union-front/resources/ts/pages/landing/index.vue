@@ -856,7 +856,10 @@ onMounted(() => {
 }
 @media (max-width: 720px) {
   .hero { min-height: 0; border-radius: 0 0 28px 28px; }
-  .hero-inner { padding-bottom: 48px; }
+  .hero-inner { padding-bottom: 48px; text-align: center; }
+  .hero-badge { text-align: center; }
+  .hero .hero-desc { margin-inline: auto; }
+  .hero-actions { justify-content: center; }
   .hero-btn { width: 100%; justify-content: center; }
   .hero-btn-solid { justify-content: space-between; }
   .partners { justify-content: flex-start; }

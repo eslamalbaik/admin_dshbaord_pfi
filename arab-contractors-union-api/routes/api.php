@@ -448,6 +448,7 @@ Route::prefix('v1')->group(function () {
         Route::post('contractors/{contractor}/qr', [ContractorController::class, 'generateQR'])->middleware('perm:contractors.list,update');
         Route::patch('contractors/{contractor}/status', [ContractorController::class, 'changeStatus'])->middleware('perm:contractors.list');
         Route::patch('contractors/{contractor}/freeze', [ContractorController::class, 'freeze'])->middleware('perm:contractors.list');
+        Route::patch('contractors/{contractor}/test-account', [ContractorController::class, 'setTestAccount'])->middleware('perm:contractors.list,update');
         Route::patch('contractors/{contractor}/contact', [ContractorController::class, 'updateContact'])->middleware('perm:contractors.list');
 
         // --------------------------------------------------------
