@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ContractorDue extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, Concerns\ExcludesTestContractors;
 
     protected $fillable = [
         'contractor_id', 'year', 'period', 'reference_number', 'description',
@@ -119,10 +119,11 @@ class ContractorDue extends Model
     /**
      * ذمم المقاولين غير المحذوفين فقط — حذف المقاول ناعم ولا يحذف ذممه،
      * فبدون هذا القيد تظهر ذمم المحذوفين بالبطاقات وهي غائبة عن جدول المقاولين.
+     * والحسابات التجريبية (is_test) برا البطاقات والملخصات كمان.
      */
     public function scopeOfActiveContractors($query)
     {
-        return $query->whereHas('contractor');
+        return $query->whereHas('contractor', fn ($q) => $q->where('is_test', false));
     }
 
     /** الذمم غير المسدَّدة بالكامل */

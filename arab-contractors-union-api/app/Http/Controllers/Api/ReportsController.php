@@ -88,32 +88,33 @@ class ReportsController extends Controller
     // ─────────────────────────────────────────────────────────────
     //  Private: Monthly Summary
     // ─────────────────────────────────────────────────────────────
+    // كل الأرقام بالتقارير بدون الحسابات التجريبية (contractors.is_test) وسجلاتها المالية.
     private function monthlySummary(int $year, int $month): array
     {
         // إيرادات الشهر
-        $revenue = Payment::where('status', 'paid')
+        $revenue = Payment::excludingTestContractors()->where('status', 'paid')
             ->whereYear('created_at', $year)
             ->whereMonth('created_at', $month)
             ->sum('amount');
 
         // مقاولون جدد
-        $newContractors = Contractor::whereYear('created_at', $year)
+        $newContractors = Contractor::real()->whereYear('created_at', $year)
             ->whereMonth('created_at', $month)
             ->count();
 
         // عضويات نشطة
-        $activeMemberships = Membership::where('status', 'active')->count();
+        $activeMemberships = Membership::excludingTestContractors()->where('status', 'active')->count();
 
         // غرامات الشهر
-        $penaltiesIssued = Penalty::whereYear('created_at', $year)
+        $penaltiesIssued = Penalty::excludingTestContractors()->whereYear('created_at', $year)
             ->whereMonth('created_at', $month)
             ->count();
 
-        $penaltiesAmount = Penalty::whereYear('created_at', $year)
+        $penaltiesAmount = Penalty::excludingTestContractors()->whereYear('created_at', $year)
             ->whereMonth('created_at', $month)
             ->sum('amount');
 
-        $penaltiesPaid = Penalty::where('status', 'paid')
+        $penaltiesPaid = Penalty::excludingTestContractors()->where('status', 'paid')
             ->whereYear('created_at', $year)
             ->whereMonth('created_at', $month)
             ->sum('amount');
@@ -130,7 +131,7 @@ class ReportsController extends Controller
         $contractorsChart = $this->last12MonthsContractors();
 
         // توزيع أنواع المدفوعات
-        $paymentTypes = Payment::where('status', 'paid')
+        $paymentTypes = Payment::excludingTestContractors()->where('status', 'paid')
             ->whereYear('created_at', $year)
             ->whereMonth('created_at', $month)
             ->select('type', DB::raw('SUM(amount) as total'))
@@ -151,20 +152,20 @@ class ReportsController extends Controller
     private function annualSummary(int $year): array
     {
         // إيرادات السنة
-        $revenue = Payment::where('status', 'paid')
+        $revenue = Payment::excludingTestContractors()->where('status', 'paid')
             ->whereYear('created_at', $year)
             ->sum('amount');
 
         // مقاولون جدد
-        $newContractors = Contractor::whereYear('created_at', $year)->count();
+        $newContractors = Contractor::real()->whereYear('created_at', $year)->count();
 
         // عضويات
-        $activeMemberships = Membership::where('status', 'active')->count();
+        $activeMemberships = Membership::excludingTestContractors()->where('status', 'active')->count();
 
         // غرامات
-        $penaltiesIssued = Penalty::whereYear('created_at', $year)->count();
-        $penaltiesAmount = Penalty::whereYear('created_at', $year)->sum('amount');
-        $penaltiesPaid   = Penalty::where('status', 'paid')
+        $penaltiesIssued = Penalty::excludingTestContractors()->whereYear('created_at', $year)->count();
+        $penaltiesAmount = Penalty::excludingTestContractors()->whereYear('created_at', $year)->sum('amount');
+        $penaltiesPaid   = Penalty::excludingTestContractors()->where('status', 'paid')
             ->whereYear('created_at', $year)->sum('amount');
 
         // عطاءات
@@ -172,7 +173,7 @@ class ReportsController extends Controller
 
         // إيرادات شهرياً للسنة
         $revenueChart = collect(range(1, 12))->map(function ($m) use ($year) {
-            return (float) Payment::where('status', 'paid')
+            return (float) Payment::excludingTestContractors()->where('status', 'paid')
                 ->whereYear('created_at', $year)
                 ->whereMonth('created_at', $m)
                 ->sum('amount');
@@ -180,13 +181,13 @@ class ReportsController extends Controller
 
         // مقاولون جدد شهرياً
         $contractorsChart = collect(range(1, 12))->map(function ($m) use ($year) {
-            return Contractor::whereYear('created_at', $year)
+            return Contractor::real()->whereYear('created_at', $year)
                 ->whereMonth('created_at', $m)
                 ->count();
         })->values()->toArray();
 
         // توزيع أنواع المدفوعات للسنة
-        $paymentTypes = Payment::where('status', 'paid')
+        $paymentTypes = Payment::excludingTestContractors()->where('status', 'paid')
             ->whereYear('created_at', $year)
             ->select('type', DB::raw('SUM(amount) as total'))
             ->groupBy('type')
@@ -212,7 +213,7 @@ class ReportsController extends Controller
         $months = [];
         for ($i = 11; $i >= 0; $i--) {
             $date = now()->subMonths($i);
-            $months[] = (float) Payment::where('status', 'paid')
+            $months[] = (float) Payment::excludingTestContractors()->where('status', 'paid')
                 ->whereYear('created_at', $date->year)
                 ->whereMonth('created_at', $date->month)
                 ->sum('amount');
@@ -225,7 +226,7 @@ class ReportsController extends Controller
         $months = [];
         for ($i = 11; $i >= 0; $i--) {
             $date = now()->subMonths($i);
-            $months[] = Contractor::whereYear('created_at', $date->year)
+            $months[] = Contractor::real()->whereYear('created_at', $date->year)
                 ->whereMonth('created_at', $date->month)
                 ->count();
         }

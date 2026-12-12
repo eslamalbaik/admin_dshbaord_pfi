@@ -26,6 +26,7 @@ class DashboardController extends Controller
         return round((($current - $previous) / $previous) * 100, 1);
     }
 
+    /** كل الأرقام هون بدون الحسابات التجريبية (contractors.is_test) وسجلاتها المالية. */
     public function index(): JsonResponse
     {
         session_write_close();
@@ -33,16 +34,16 @@ class DashboardController extends Controller
         $stats = Cache::remember('union_dashboard_stats', 120, function () {
             $cutoff = now()->subDays(30);
 
-            $totalContractors    = Contractor::count();
-            $activeMemberships   = Membership::where('status', 'active')->count();
-            $pendingRequests     = Membership::where('status', 'pending')->count();
-            $totalRevenue        = (float) Payment::where('status', 'paid')->sum('amount');
-            $expiringSoon        = Membership::where('status', 'active')
+            $totalContractors    = Contractor::real()->count();
+            $activeMemberships   = Membership::excludingTestContractors()->where('status', 'active')->count();
+            $pendingRequests     = Membership::excludingTestContractors()->where('status', 'pending')->count();
+            $totalRevenue        = (float) Payment::excludingTestContractors()->where('status', 'paid')->sum('amount');
+            $expiringSoon        = Membership::excludingTestContractors()->where('status', 'active')
                                         ->whereBetween('expires_at', [now(), now()->addDays(30)])
                                         ->count();
             // نفس شرط Contractor::getHasAppAccountAttribute — عدد المقاولين اللي فعلاً
             // فاتحوا حساب على تطبيق الموبايل (أكملوا التحقق وضبطوا كلمة مرور).
-            $appUsers             = Contractor::whereNotNull('password')
+            $appUsers             = Contractor::real()->whereNotNull('password')
                                         ->whereNotNull('phone_verified_at')
                                         ->count();
 
@@ -50,22 +51,22 @@ class DashboardController extends Controller
             // بالنسبة لـ"عضويات نشطة"/"طلبات معلّقة"/"مستخدمو التطبيق" هذا تقريب (حالة
             // الصف الآن مقابل تاريخ إنشائه، لا لقطة تاريخية فعلية لحالته وقتها) — كافٍ لمؤشر
             // اتجاه عام لكن لا يُعتمد عليه كأرشيف تدقيق دقيق.
-            $totalContractorsPrev  = Contractor::where('created_at', '<=', $cutoff)->count();
-            $activeMembershipsPrev = Membership::where('status', 'active')->where('created_at', '<=', $cutoff)->count();
-            $pendingRequestsPrev   = Membership::where('status', 'pending')->where('created_at', '<=', $cutoff)->count();
-            $expiringSoonPrev      = Membership::where('status', 'active')
+            $totalContractorsPrev  = Contractor::real()->where('created_at', '<=', $cutoff)->count();
+            $activeMembershipsPrev = Membership::excludingTestContractors()->where('status', 'active')->where('created_at', '<=', $cutoff)->count();
+            $pendingRequestsPrev   = Membership::excludingTestContractors()->where('status', 'pending')->where('created_at', '<=', $cutoff)->count();
+            $expiringSoonPrev      = Membership::excludingTestContractors()->where('status', 'active')
                                         ->where('created_at', '<=', $cutoff)
                                         ->whereBetween('expires_at', [$cutoff, $cutoff->copy()->addDays(30)])
                                         ->count();
-            $appUsersPrev          = Contractor::whereNotNull('password')
+            $appUsersPrev          = Contractor::real()->whereNotNull('password')
                                         ->whereNotNull('phone_verified_at')
                                         ->where('phone_verified_at', '<=', $cutoff)
                                         ->count();
 
             // الإيرادات: مقارنة تدفق آخر 30 يوم بالـ30 يوم اللي قبلها (لا بالمجموع التراكمي
             // المعروض) — أدل على اتجاه الإيرادات الفعلي من مقارنة رقم تراكمي بنفسه سابقاً.
-            $revenueLast30    = (float) Payment::where('status', 'paid')->where('created_at', '>=', $cutoff)->sum('amount');
-            $revenuePrev30    = (float) Payment::where('status', 'paid')
+            $revenueLast30    = (float) Payment::excludingTestContractors()->where('status', 'paid')->where('created_at', '>=', $cutoff)->sum('amount');
+            $revenuePrev30    = (float) Payment::excludingTestContractors()->where('status', 'paid')
                                     ->whereBetween('created_at', [$cutoff->copy()->subDays(30), $cutoff])
                                     ->sum('amount');
 
@@ -88,14 +89,14 @@ class DashboardController extends Controller
         });
 
         $latestContractors = Cache::remember('union_latest_contractors', 60, function () {
-            return Contractor::latest()
+            return Contractor::real()->latest()
                 ->limit(6)
                 ->get(['id', 'name', 'email', 'status', 'created_at'])
                 ->toArray();
         });
 
         $latestPayments = Cache::remember('union_latest_payments', 60, function () {
-            return Payment::with('contractor')
+            return Payment::excludingTestContractors()->with('contractor')
                 ->latest()
                 ->limit(6)
                 ->get()
@@ -111,7 +112,7 @@ class DashboardController extends Controller
         });
 
         $revenueChart = Cache::remember('union_revenue_chart', 300, function () {
-            return Payment::where('status', 'paid')
+            return Payment::excludingTestContractors()->where('status', 'paid')
                 ->where('created_at', '>=', now()->subMonths(12))
                 ->selectRaw('MONTH(created_at) as month, YEAR(created_at) as year, SUM(amount) as total')
                 ->groupByRaw('YEAR(created_at), MONTH(created_at)')

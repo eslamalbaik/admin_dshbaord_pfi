@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Penalty extends Model
 {
+    use Concerns\ExcludesTestContractors;
+
     protected $fillable = [
         'contractor_id', 'reference_number', 'reason', 'amount', 'paid_amount', 'status',
         'notes', 'reject_reason', 'paid_at',

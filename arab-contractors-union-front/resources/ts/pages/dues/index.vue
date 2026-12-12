@@ -11,6 +11,7 @@ interface ContractorRow {
   contractor_id: number
   name: string
   membership_number: string
+  is_test?: boolean
   dues_count: number
   penalties_count: number
   penalties_remaining_jod: number
@@ -960,7 +961,10 @@ watch(criteriaForm, () => criteriaPreview.value = null, { deep: true })
                   size="18"
                 />
               </td>
-              <td class="font-weight-medium">{{ c.name }}</td>
+              <td class="font-weight-medium">
+                {{ c.name }}
+                <VChip v-if="c.is_test" size="x-small" color="warning" label class="ms-1" title="حساب تجريبي — غير محسوب بالملخصات والتقارير">تجريبي</VChip>
+              </td>
               <td dir="ltr">{{ c.membership_number }}</td>
               <td>
                 {{ c.dues_count }}

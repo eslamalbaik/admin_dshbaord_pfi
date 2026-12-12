@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Membership extends Model
 {
-    use HasFactory;
+    use HasFactory, Concerns\ExcludesTestContractors;
 
     protected $fillable = [
         'contractor_id', 'type', 'status',
