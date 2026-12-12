@@ -41,11 +41,17 @@ class DashboardController extends Controller
             $expiringSoon        = Membership::excludingTestContractors()->where('status', 'active')
                                         ->whereBetween('expires_at', [now(), now()->addDays(30)])
                                         ->count();
-            // نفس شرط Contractor::getHasAppAccountAttribute — عدد المقاولين اللي فعلاً
-            // فاتحوا حساب على تطبيق الموبايل (أكملوا التحقق وضبطوا كلمة مرور).
-            $appUsers             = Contractor::real()->whereNotNull('password')
-                                        ->whereNotNull('phone_verified_at')
+            // كل مقاول وصل للتطبيق وتحقق من جواله، حتى لو ما ضبط كلمة مرور لسا، ومعهم حسابات
+            // التجربة — طلب صريح 2026-12-12 عشان الرقم يقرب من عدد التحميلات بالمتاجر. هاد استثناء
+            // لهالبطاقة بس: باقي الإحصائيات بتستبعد التجربة، و has_app_account (عمود وفلتر قائمة
+            // المقاولين) بيضل password + phone_verified_at. المحذوفين برا بالـ SoftDeletes.
+            $appUsers             = Contractor::whereNotNull('phone_verified_at')->count();
+            $appUsersIos          = Contractor::whereNotNull('phone_verified_at')
+                                        ->where('app_platform', \App\Support\AppPlatform::IOS)
                                         ->count();
+            // اللي نوع جهازه مش معروف بينحسب أندرويد (طلب صريح) — أغلبهم ما فتحوا التطبيق من قبل
+            // ما صرنا نحفظ app_platform.
+            $appUsersAndroid      = $appUsers - $appUsersIos;
 
             // القيم المرجعية (منذ 30 يوماً) لحساب نسبة النمو — سجلات أُنشئت قبل هذا التاريخ.
             // بالنسبة لـ"عضويات نشطة"/"طلبات معلّقة"/"مستخدمو التطبيق" هذا تقريب (حالة
@@ -58,9 +64,7 @@ class DashboardController extends Controller
                                         ->where('created_at', '<=', $cutoff)
                                         ->whereBetween('expires_at', [$cutoff, $cutoff->copy()->addDays(30)])
                                         ->count();
-            $appUsersPrev          = Contractor::real()->whereNotNull('password')
-                                        ->whereNotNull('phone_verified_at')
-                                        ->where('phone_verified_at', '<=', $cutoff)
+            $appUsersPrev          = Contractor::where('phone_verified_at', '<=', $cutoff)
                                         ->count();
 
             // الإيرادات: مقارنة تدفق آخر 30 يوم بالـ30 يوم اللي قبلها (لا بالمجموع التراكمي
@@ -77,6 +81,8 @@ class DashboardController extends Controller
                 'total_revenue'      => $totalRevenue,
                 'expiring_soon'      => $expiringSoon,
                 'app_users'          => $appUsers,
+                'app_users_android'  => $appUsersAndroid,
+                'app_users_ios'      => $appUsersIos,
                 'changes'            => [
                     'total_contractors'  => $this->percentChange($totalContractors, $totalContractorsPrev),
                     'active_memberships' => $this->percentChange($activeMemberships, $activeMembershipsPrev),

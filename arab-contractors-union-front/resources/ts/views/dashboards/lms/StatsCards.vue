@@ -10,7 +10,17 @@ const changeChip = (pct: number) => ({
   changeType: (pct > 0 ? 'positive' : pct < 0 ? 'negative' : 'neutral') as 'positive' | 'negative' | 'neutral',
 })
 
-const stats = computed(() => [
+interface StatCard {
+  title: string
+  value: number | string
+  change: string
+  changeType: 'positive' | 'negative' | 'neutral'
+  icon: string
+  color: string
+  platforms?: { label: string; value: number; icon: string }[]
+}
+
+const stats = computed<StatCard[]>(() => [
   {
     title: 'إجمالي المقاولين',
     value: dashboardStore.stats.total_contractors,
@@ -31,6 +41,12 @@ const stats = computed(() => [
     ...changeChip(dashboardStore.stats.changes.app_users),
     icon: 'tabler-device-mobile-check',
     color: 'secondary',
+
+    // اللي نوع جهازه مش معروف محسوب ضمن أندرويد من الـ API (DashboardController)
+    platforms: [
+      { label: 'آيفون', value: dashboardStore.stats.app_users_ios, icon: 'tabler-brand-apple' },
+      { label: 'أندرويد', value: dashboardStore.stats.app_users_android, icon: 'tabler-brand-android' },
+    ],
   },
   {
     title: 'طلبات معلّقة',
@@ -99,6 +115,23 @@ const stats = computed(() => [
                 />
                 {{ stat.change }}
               </VChip>
+            </div>
+            <div
+              v-if="stat.platforms"
+              class="d-flex flex-wrap gap-x-3 text-caption text-medium-emphasis"
+            >
+              <span
+                v-for="platform in stat.platforms"
+                :key="platform.label"
+                class="d-inline-flex align-center gap-1"
+                :title="platform.label"
+              >
+                <VIcon
+                  :icon="platform.icon"
+                  size="14"
+                />
+                {{ platform.label }} {{ platform.value }}
+              </span>
             </div>
           </div>
         </VCardText>
