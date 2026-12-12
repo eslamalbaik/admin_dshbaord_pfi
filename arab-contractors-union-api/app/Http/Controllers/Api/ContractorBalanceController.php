@@ -194,10 +194,10 @@ class ContractorBalanceController extends Controller
         ];
     }
 
-    /** GET /api/v1/dashboard/balances/summary */
+    /** GET /api/v1/dashboard/balances/summary — بدون الحسابات التجريبية (is_test) */
     public function summary()
     {
-        $totals = DB::query()->fromSub($this->balancesQuery(), 'b')->selectRaw('
+        $totals = DB::query()->fromSub($this->balancesQuery(), 'b')->where('b.is_test', false)->selectRaw('
             COALESCE(SUM(CASE WHEN net_jod > 0 THEN net_jod END), 0)  AS credit_total,
             COALESCE(SUM(CASE WHEN net_jod < 0 THEN net_jod END), 0)  AS debit_total,
             COALESCE(SUM(net_jod), 0)                                 AS net_total,
@@ -222,6 +222,7 @@ class ContractorBalanceController extends Controller
             'contractor_id'     => $row->id,
             'name'              => $row->name,
             'membership_number' => $row->membership_number,
+            'is_test'           => (bool) ($row->is_test ?? false),
             'status'            => $this->membershipStatus($row),
             'credit_jod'        => round((float) $row->credit_jod, 2),
             'dues_jod'          => round((float) $row->dues_jod, 2),

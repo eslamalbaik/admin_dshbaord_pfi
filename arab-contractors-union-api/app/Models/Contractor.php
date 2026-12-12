@@ -468,6 +468,12 @@ class Contractor extends Authenticatable
         return ($maxNum + 1) . $suffix;
     }
 
+    /** المقاولين الحقيقيين بس — بدون الحسابات التجريبية (للإحصائيات والتقارير). */
+    public function scopeReal($query)
+    {
+        return $query->where($this->qualifyColumn('is_test'), false);
+    }
+
     /**
      * رقم الحساب التجريبي التالي: T1، T2... — برا تسلسل المقاولين ({n}_g) فما بيحجز رقم مقاول
      * حقيقي. المحذوفين (T3_deleted_12) محسوبين حتى ما يرجع رقم مستخدم سابقاً.

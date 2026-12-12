@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Storage;
 
 class Payment extends Model
 {
+    use Concerns\ExcludesTestContractors;
+
     protected $fillable = [
         'contractor_id', 'membership_id', 'membership_snapshot', 'equipment_package_id', 'contractor_due_id', 'penalty_id', 'bank_account_id', 'amount',
         'currency', 'exchange_rate', 'amount_jod', 'used_amount_jod', 'rate_source',

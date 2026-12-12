@@ -12,6 +12,7 @@ interface BalanceRow {
   contractor_id: number
   name: string
   membership_number: string
+  is_test?: boolean
   status: string
   credit_jod: number
   dues_jod: number
@@ -246,7 +247,10 @@ async function exportCsv() {
           </thead>
           <tbody>
             <tr v-for="r in (data?.items ?? []) as BalanceRow[]" :key="r.contractor_id">
-              <td>{{ r.name }}</td>
+              <td>
+                {{ r.name }}
+                <VChip v-if="r.is_test" size="x-small" color="warning" label class="ms-1" title="حساب تجريبي — غير محسوب بالملخصات والتقارير">تجريبي</VChip>
+              </td>
               <td dir="ltr" class="text-start">{{ r.membership_number }}</td>
               <td>
                 <VChip size="small" :color="statusLabels[r.status]?.color ?? 'default'" label>

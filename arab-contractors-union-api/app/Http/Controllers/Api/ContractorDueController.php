@@ -52,7 +52,7 @@ class ContractorDueController extends Controller
     /** GET /api/v1/dashboard/dues */
     public function index(Request $request)
     {
-        $query = ContractorDue::with(['contractor:id,name,membership_number', 'createdBy:id,name']);
+        $query = ContractorDue::with(['contractor:id,name,membership_number,is_test', 'createdBy:id,name']);
 
         if ($request->filled('contractor_id')) {
             $query->where('contractor_id', $request->contractor_id);
@@ -127,6 +127,7 @@ class ContractorDueController extends Controller
                     'contractor_id'          => $c->id,
                     'name'                   => $c->name,
                     'membership_number'      => $c->membership_number,
+                    'is_test'                => (bool) $c->is_test,
                     'dues_count'             => $c->dues_count,
                     'penalties_count'        => $c->penalties_count,
                     'penalties_remaining_jod'=> round((float) $c->penalties_total - (float) $c->penalties_paid, 2),
@@ -287,7 +288,8 @@ class ContractorDueController extends Controller
 
         // الغرامات جزء من ذمم المقاول (نفس قاعدة جدول الذمم والأرصدة): المفتوحة بمتبقيها،
         // والمرفوضة مستبعَدة. بدونها كانت غرامة 100 ما تبيّن بإجمالي الذمم القائمة.
-        $penalties = Penalty::query()->whereHas('contractor')->where('status', '!=', 'rejected');
+        // الحسابات التجريبية برا الملخص (نفس ofActiveContractors).
+        $penalties = Penalty::query()->whereHas('contractor', fn ($q) => $q->where('is_test', false))->where('status', '!=', 'rejected');
         $openPenalties = (clone $penalties)->whereIn('status', ['unpaid', 'partially_paid']);
 
         $outstandingContractors = (clone $base)->outstanding()->distinct()->pluck('contractor_id')
