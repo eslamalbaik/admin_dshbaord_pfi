@@ -44,6 +44,10 @@ class ContractorController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('is_test')) {
+            $query->where('is_test', filter_var($request->is_test, FILTER_VALIDATE_BOOLEAN));
+        }
+
         // فلترة "حالة الحساب" (فاتح حساب / لم يفتح بعد) — نفس شرط getHasAppAccountAttribute،
         // لازم يبقيا متطابقين لأن الفلتر لازم يطابق العمود المعروض بالجدول.
         if ($request->filled('has_app_account')) {
@@ -61,7 +65,7 @@ class ContractorController extends Controller
         // show() بـ endpoint منفصل، فمفيش داعٍ نحمّلها هنا على كل صف بكل صفحة.
         $query->select([
             'id', 'name', 'email', 'phone', 'membership_number', 'commercial_register',
-            'status', 'is_frozen', 'password', 'phone_verified_at', 'created_at',
+            'status', 'is_frozen', 'is_test', 'password', 'phone_verified_at', 'created_at',
             'specialties', 'classification', 'authorized_person', 'authorized_person_id_number', 'authorized_person_phone', 'city',
         ]);
 
@@ -153,7 +157,7 @@ class ContractorController extends Controller
         $request->merge($clean);
     }
 
-    private function getValidationRules($isUpdate = false, $contractorId = null)
+    private function getValidationRules($isUpdate = false, $contractorId = null, bool $isTest = false)
     {
         // السقف مشتق من UploadLimits لا رقماً ثابتاً: 10240 السابقة كانت تَعِد بـ10MB
         // بينما upload_max_filesize على الخادم 2M، فكل ملف أكبر كان يُسقَط قبل التحقق
@@ -169,7 +173,7 @@ class ContractorController extends Controller
                 'required',
                 'string',
                 $this->uniqueIgnoringSoftDeleted('membership_number', $isUpdate, $contractorId),
-                new \App\Rules\MembershipNumber,
+                new \App\Rules\MembershipNumber($isTest),
             ],
             // اختياري عند الإنشاء من لوحة التحكم، ويبقى إلزامياً عند التعديل كما كان
             'commercial_register'           => [
@@ -476,7 +480,7 @@ class ContractorController extends Controller
     {
         $this->normalizeMembershipNumber($request);
         $this->normalizeNumericInputs($request);
-        $validated = $request->validate($this->getValidationRules(true,$contractor->id), $this->getValidationMessages(), $this->getValidationAttributes());
+        $validated = $request->validate($this->getValidationRules(true, $contractor->id, (bool) $contractor->is_test), $this->getValidationMessages(), $this->getValidationAttributes());
         $this->handleFileUploads($request, $validated, $contractor);
         $this->syncLocation($validated);
 
@@ -563,6 +567,39 @@ class ContractorController extends Controller
         return $this->success(
             ['is_frozen' => $contractor->is_frozen],
             $data['frozen'] ? 'تم تجميد حساب المقاول.' : 'تم رفع التجميد عن حساب المقاول.',
+        );
+    }
+
+    /**
+     * PATCH /api/contractors/{id}/test-account — تعليم/إلغاء تعليم الحساب كتجريبي.
+     * الحساب التجريبي بيضل شغال عادي بالتطبيق، بس ما بيظهر بدليل "أعضاء الاتحاد" العام ولا ببحثه
+     * ولا بعدّاد الأعضاء بالصفحة الرئيسية (LandingController)، وبياخد رقم عضوية برا تسلسل المقاولين
+     * (T1، T2...). إلغاء التعليم بيعطيه رقم المقاول التالي. الرقم الجديد هو اللي بيدخل فيه للتطبيق.
+     */
+    public function setTestAccount(Request $request, Contractor $contractor)
+    {
+        $data = $request->validate(['is_test' => 'required|boolean']);
+        $oldNumber = $contractor->membership_number;
+
+        if ((bool) $contractor->is_test !== $data['is_test']) {
+            $contractor->update([
+                'is_test'           => $data['is_test'],
+                'membership_number' => $data['is_test'] ? Contractor::nextTestMembershipNumber() : Contractor::nextMembershipNumber(),
+            ]);
+
+            \App\Services\AuditLogService::record(
+                $request->user(),
+                $data['is_test'] ? 'contractor.marked_test' : 'contractor.unmarked_test',
+                $contractor,
+                ['old_membership_number' => $oldNumber, 'new_membership_number' => $contractor->membership_number],
+            );
+        }
+
+        return $this->success(
+            ['is_test' => $contractor->is_test, 'membership_number' => $contractor->membership_number],
+            $data['is_test']
+                ? "تم تعليم الحساب كتجريبي برقم عضوية {$contractor->membership_number} — لن يظهر في دليل أعضاء الاتحاد."
+                : "تم إلغاء تعليم الحساب كتجريبي — رقم عضويته الآن {$contractor->membership_number}.",
         );
     }
 

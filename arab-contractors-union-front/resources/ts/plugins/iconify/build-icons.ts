@@ -287,6 +287,9 @@ const sources: BundleScriptConfig = {
         'shovel',
         'snowflake',
         'snowflake-off',
+        // حساب تجريبي بقائمة المقاولين
+        'flask',
+        'flask-off',
         'sort-ascending',
         'stack-2',
         'star',

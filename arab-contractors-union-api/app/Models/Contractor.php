@@ -32,7 +32,7 @@ class Contractor extends Authenticatable
         'license_number', 'classification', 'owner_name',
         'email', 'phone', 'phone_verified_at', 'city', 'governorate_id', 'city_id', 'district', 'address',
         'classification_decision_number', 'classification_decision_date',
-        'status', 'status_override', 'status_override_year', 'is_frozen', 'profile_completed', 'profile_approved_by',
+        'status', 'status_override', 'status_override_year', 'is_frozen', 'is_test', 'profile_completed', 'profile_approved_by',
         'cr_file', 'id_file', 'notes',
         'password', 'remember_token', 'last_login_at', 'fcm_token',
         // New Extended Fields
@@ -136,6 +136,7 @@ class Contractor extends Authenticatable
         'phone_verified_at'      => 'datetime',
         'terms_accepted_at'      => 'datetime',
         'is_frozen'              => 'boolean',
+        'is_test'                => 'boolean',
         'profile_completed'      => 'boolean',
         'equipment_disclaimer_accepted_at' => 'datetime',
         'equipment_banned_at'    => 'datetime',
@@ -465,6 +466,23 @@ class Contractor extends Authenticatable
             });
 
         return ($maxNum + 1) . $suffix;
+    }
+
+    /**
+     * رقم الحساب التجريبي التالي: T1، T2... — برا تسلسل المقاولين ({n}_g) فما بيحجز رقم مقاول
+     * حقيقي. المحذوفين (T3_deleted_12) محسوبين حتى ما يرجع رقم مستخدم سابقاً.
+     */
+    public static function nextTestMembershipNumber(): string
+    {
+        $prefix = \App\Rules\MembershipNumber::TEST_PREFIX;
+
+        $max = self::withTrashed()
+            ->where('membership_number', 'like', $prefix . '%')
+            ->pluck('membership_number')
+            ->map(fn ($n) => preg_match('/^' . $prefix . '([0-9]+)/', $n, $m) ? (int) $m[1] : 0)
+            ->max() ?? 0;
+
+        return $prefix . ($max + 1);
     }
 
     /**

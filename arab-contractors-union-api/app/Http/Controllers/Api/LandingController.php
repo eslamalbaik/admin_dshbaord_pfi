@@ -59,7 +59,7 @@ class LandingController extends Controller
                 ],
                 'stats' => [
                     // عدّادات حقيقية من قاعدة البيانات
-                    'members_count' => Contractor::where('status', 'active')->count(),
+                    'members_count' => Contractor::where('status', 'active')->where('is_test', false)->count(),
                     'tenders_open'  => Tender::where('status', 'open')->count(),
                     'news_count'    => News::published()->count(),
                     'specializations_count' => \App\Models\ContractorSpecialization::where('is_active', true)->count(),
@@ -113,9 +113,6 @@ class LandingController extends Controller
 
         return $this->success($items);
     }
-
-    /** سجلات تجريبية ما بتظهر بالدليل العام. */
-    private const HIDDEN_FROM_DIRECTORY = ['936_g'];
 
     /** رابط دليل الإنتاج العام للبيئات التجريبية (DIRECTORY_SOURCE_URL، أو تلقائياً على api.pcuorg.cloud)؛ null = قاعدة هالبيئة. */
     private function directorySource(Request $request): ?string
@@ -216,7 +213,7 @@ class LandingController extends Controller
 
     /**
      * دليل الإنتاج العام (اسم، رقم عضوية، مدينة، حالة، مجالات ودرجات — بدون أي بيانات خاصة)، بنجلبه
-     * كامل مرة كل 10 دقائق وبنفلتر محلياً. الإنتاج ما فيه كودات الاختصاصات، فالاختصاص بيفلتر على مجاله.
+     * كامل مرة كل 10 دقائق وبنفلتر محلياً. الحسابات التجريبية (is_test) مستبعدة أصلاً من دليل الإنتاج. الإنتاج ما فيه كودات الاختصاصات، فالاختصاص بيفلتر على مجاله.
      */
     private function remoteDirectory(string $source, array $f)
     {
@@ -259,7 +256,6 @@ class LandingController extends Controller
         $q = $f['search'];
 
         $items = collect($all)
-            ->reject(fn ($m) => in_array($m['membership_number'] ?? '', self::HIDDEN_FROM_DIRECTORY, true))
             ->filter(fn ($m) => $f['status'] === '' || ($m['membership_status'] ?? '') === $f['status'])
             ->filter(fn ($m) => $fieldName === null || collect($m['fields'] ?? [])->contains(fn ($x) => self::normalizeName($x['name'] ?? '') === self::normalizeName($fieldName)))
             ->filter(fn ($m) => $gradeLabel === null || collect($m['fields'] ?? [])->contains(fn ($x) => in_array($gradeLabel, $x['grades'] ?? [], true)))
@@ -277,7 +273,7 @@ class LandingController extends Controller
      * GET /api/v1/contractors-directory?search=&status=&field=&specialization=&grade=&per_page=&page=
      * دليل شركات المقاولات (الصفحة الرئيسية + صفحة "أعضاء الاتحاد") — بيانات عامة فقط
      * (اسم، رقم عضوية، مدينة، شعار، مجالات واختصاصات ودرجات، حالة العضوية، سنة الانتساب) —
-     * بدون أي جوال أو بريد أو هوية أو ملفات. المقاولين "قيد المراجعة" ما بيظهروا.
+     * بدون أي جوال أو بريد أو هوية أو ملفات. المقاولين "قيد المراجعة" والحسابات التجريبية (is_test) ما بيظهروا.
      *
      * الفلاتر:
      *  - status: active | expired | suspended — حالة العضوية المعروضة (نفس صفحة الأرصدة)
@@ -301,7 +297,7 @@ class LandingController extends Controller
 
         $query = Contractor::query()
             ->whereIn('status', ['active', 'expired', 'suspended'])
-            ->whereNotIn('membership_number', self::HIDDEN_FROM_DIRECTORY)
+            ->where('is_test', false)
             ->select(['id', 'name', 'membership_number', 'city', 'phone', 'authorized_person', 'authorized_person_phone', 'status', 'specialties', 'logo', 'registration_date', 'created_at']);
 
         // البحث بيصير بالذاكرة بعد بناء الصفوف (نفس طريقة الفلاتر) عشان يغطي كل الحقول ويتجاهل الهمزات
