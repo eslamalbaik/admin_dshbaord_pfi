@@ -137,6 +137,8 @@ const sources: BundleScriptConfig = {
         'rubber-stamp',
         'target-arrow',
         'users-group',
+        'brand-android',
+        'brand-apple',
         'brand-facebook',
         'brand-instagram',
         'brand-linkedin',

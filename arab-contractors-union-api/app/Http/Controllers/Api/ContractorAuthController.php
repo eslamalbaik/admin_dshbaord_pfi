@@ -102,6 +102,7 @@ class ContractorAuthController extends Controller
             'last_login_at' => now(),
             'fcm_token'     => $request->fcm_token ?: $contractor->fcm_token,
         ]);
+        $contractor->recordAppPlatform($request);
 
         // تذكير بإكمال الملف التعريفي — مرة واحدة فقط طالما التذكير السابق لم يُقرأ بعد
         if (! $contractor->profile_data_complete) {

@@ -113,6 +113,7 @@ class ContractorRegisterController extends Controller
         }
 
         $contractor->update(['phone_verified_at' => now()]);
+        $contractor->recordAppPlatform($request);
 
         return $this->success([
             'id'                  => $contractor->id,
@@ -233,6 +234,7 @@ class ContractorRegisterController extends Controller
 
         $token = $contractor->createToken('mobile', ['*'], now()->addDays(60));
         $contractor->update(['last_login_at' => now()]);
+        $contractor->recordAppPlatform($request);
 
         return $this->successWithToken(
             $token->plainTextToken,
@@ -341,6 +343,7 @@ class ContractorRegisterController extends Controller
         $contractor->tokens()->delete();
         $token = $contractor->createToken('mobile', ['*'], now()->addDays(60));
         $contractor->update(['last_login_at' => now()]);
+        $contractor->recordAppPlatform($request);
 
         return $this->successWithToken(
             $token->plainTextToken,

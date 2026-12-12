@@ -448,6 +448,20 @@ class Contractor extends Authenticatable
     }
 
     /**
+     * يحفظ نوع جهاز التطبيق (app_platform) من الطلب الحالي — راجع AppPlatform::detect.
+     * الإشارة الصريحة (device_name/platform) بتغيّر القيمة دايماً (المقاول ممكن يغيّر جواله)،
+     * أما تخمين User-Agent فبيعبّي الفاضي بس. saveQuietly لأنه مش تعديل بيانات من المقاول.
+     */
+    public function recordAppPlatform(\Illuminate\Http\Request $request): void
+    {
+        [$platform, $explicit] = \App\Support\AppPlatform::detect($request);
+
+        if ($platform && ($explicit || ! $this->app_platform) && $platform !== $this->app_platform) {
+            $this->forceFill(['app_platform' => $platform])->saveQuietly();
+        }
+    }
+
+    /**
      * توليد رقم العضوية التالي بالهيكلية الجديدة (928_g فما فوق).
      * مصدر واحد يستخدمه الأدمن وأمر إنشاء اليوزر الاختباري.
      */

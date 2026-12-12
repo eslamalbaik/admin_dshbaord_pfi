@@ -19,6 +19,8 @@ export const useDashboardStore = defineStore('dashboard', () => {
     total_revenue: 0,
     expiring_soon: 0,
     app_users: 0,
+    app_users_android: 0,
+    app_users_ios: 0,
     changes: emptyChanges(),
   })
 
@@ -43,7 +45,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
 
       stats.value = data?.stats
         ? { ...data.stats, changes: { ...emptyChanges(), ...(data.stats.changes || {}) } }
-        : { total_contractors: 0, active_memberships: 0, pending_requests: 0, total_revenue: 0, expiring_soon: 0, app_users: 0, changes: emptyChanges() }
+        : { total_contractors: 0, active_memberships: 0, pending_requests: 0, total_revenue: 0, expiring_soon: 0, app_users: 0, app_users_android: 0, app_users_ios: 0, changes: emptyChanges() }
 
       latestContractors.value = data?.latestContractors?.length ? data.latestContractors : []
       latestPayments.value = data?.latestPayments?.length ? data.latestPayments : []
@@ -55,7 +57,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
       error.value = err?.message || 'Failed to fetch dashboard data'
       console.error('Error fetching dashboard data:', err)
 
-      stats.value = { total_contractors: 0, active_memberships: 0, pending_requests: 0, total_revenue: 0, expiring_soon: 0, app_users: 0, changes: emptyChanges() }
+      stats.value = { total_contractors: 0, active_memberships: 0, pending_requests: 0, total_revenue: 0, expiring_soon: 0, app_users: 0, app_users_android: 0, app_users_ios: 0, changes: emptyChanges() }
       latestContractors.value = []
       latestPayments.value = []
       revenueChart.value = []
