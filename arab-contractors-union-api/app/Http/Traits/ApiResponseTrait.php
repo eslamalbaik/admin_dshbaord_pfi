@@ -34,6 +34,7 @@ trait ApiResponseTrait
     protected function paginated(
         LengthAwarePaginator $paginator,
         string $message = 'تمت العملية بنجاح',
+        array $extraMeta = [],
     ): JsonResponse {
         return response()->json([
             'status'      => true,
@@ -45,7 +46,7 @@ trait ApiResponseTrait
                 'last_page'    => $paginator->lastPage(),
                 'per_page'     => $paginator->perPage(),
                 'total'        => $paginator->total(),
-            ],
+            ] + $extraMeta,
         ]);
     }
 

@@ -212,6 +212,23 @@ class LandingController extends Controller
     }
 
     /**
+     * أعلى درجة بين تسميات درجات المجال، مختصرة لشارة التطبيق: "الدرجة الأولى (ب)" ← "أولى ب"،
+     * "الدرجة الثانية" ← "ثانية". الترتيب من level بجدول الدرجات (1 = الأعلى).
+     */
+    private static function topGrade(iterable $gradeLabels): ?string
+    {
+        $levels = collect(ContractorLookups::gradesList())->pluck('level', 'label');
+        $top = collect($gradeLabels)->filter()->sortBy(fn ($l) => $levels[$l] ?? 99)->first();
+        if ($top === null) {
+            return null;
+        }
+
+        $short = trim(preg_replace('/\s+/u', ' ', str_replace(['الدرجة', '(', ')'], '', $top)));
+
+        return preg_replace('/^ال/u', '', $short);
+    }
+
+    /**
      * دليل الإنتاج العام (اسم، رقم عضوية، مدينة، حالة، مجالات ودرجات — بدون أي بيانات خاصة)، بنجلبه
      * كامل مرة كل 10 دقائق وبنفلتر محلياً. الحسابات التجريبية (is_test) مستبعدة أصلاً من دليل الإنتاج. الإنتاج ما فيه كودات الاختصاصات، فالاختصاص بيفلتر على مجاله.
      */
@@ -264,9 +281,20 @@ class LandingController extends Controller
             ->values();
         $items = self::preferExactNumber($items, $q)->values();
 
+        // إنتاج أقدم من code/top_grade: بنكمّلها محلياً (الكود من اسم المجال)
+        $codes = collect(ContractorLookups::fields())->mapWithKeys(fn ($name, $code) => [self::normalizeName($name) => (int) $code]);
+        $page = $items->forPage($f['page'], $f['perPage'])->map(function ($m) use ($codes) {
+            $m['fields'] = collect($m['fields'] ?? [])->map(fn ($x) => $x + [
+                'code'      => $codes[self::normalizeName($x['name'] ?? '')] ?? null,
+                'top_grade' => self::topGrade($x['grades'] ?? []),
+            ])->values()->all();
+
+            return $m;
+        });
+
         return $this->paginated(new LengthAwarePaginator(
-            $items->forPage($f['page'], $f['perPage'])->values()->all(), $items->count(), $f['perPage'], $f['page'],
-        ));
+            $page->values()->all(), $items->count(), $f['perPage'], $f['page'],
+        ), extraMeta: ['registered_total' => count($all)]);
     }
 
     /**
@@ -279,6 +307,9 @@ class LandingController extends Controller
      *  - status: active | expired | suspended — حالة العضوية المعروضة (نفس صفحة الأرصدة)
      *  - field: كود المجال، specialization: كود الاختصاص، grade: كود الدرجة (اولى أ، ثانية...)
      * عدد الأعضاء بالمئات، فالحالة المحسوبة والفلترة بتصير بذاكرة على كل القائمة ثم تقسيم الصفحات.
+     *
+     * نفس الـendpoint بيخدم شاشة "دليل شركات المقاولات" بتطبيق المقاول: meta.registered_total لرقم
+     * الرأس (ثابت مع البحث)، وfields[].code + fields[].top_grade لشارات البطاقة ("الأبنية · أولى").
      */
     public function directory(Request $request)
     {
@@ -333,8 +364,11 @@ class LandingController extends Controller
                 'membership_status' => $memberStatus,
                 'status_label'      => $labels[$memberStatus] ?? $memberStatus,
                 'fields'            => collect($tree)->map(fn ($f) => [
-                    'name'   => $f['field_name'],
-                    'grades' => collect($f['specializations'])->pluck('grade_label')->filter()->unique()->values(),
+                    'code'      => $f['field_id'] !== null ? (int) $f['field_id'] : null,
+                    'name'      => $f['field_name'],
+                    'grades'    => collect($f['specializations'])->pluck('grade_label')->filter()->unique()->values(),
+                    // أعلى درجة بالمجال مختصرة لشارة بطاقة التطبيق ("أولى ب"، "ثانية")
+                    'top_grade' => self::topGrade(collect($f['specializations'])->pluck('grade_label')),
                     // الاختصاصات فرع من المجال: كل اختصاص مع درجته تحت مجاله
                     'specializations' => collect($f['specializations'])
                         ->map(fn ($s) => ['name' => $s['spec_name'], 'grade' => $s['grade_label']])
@@ -379,7 +413,8 @@ class LandingController extends Controller
             $page,
         );
 
-        return $this->paginated($paginator);
+        // registered_total: كل الشركات بالدليل بغض النظر عن البحث والفلاتر (رقم رأس شاشة التطبيق)
+        return $this->paginated($paginator, extraMeta: ['registered_total' => $contractors->count()]);
     }
 
     /**

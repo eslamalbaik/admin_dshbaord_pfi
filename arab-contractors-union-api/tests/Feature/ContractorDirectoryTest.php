@@ -85,6 +85,25 @@ class ContractorDirectoryTest extends TestCase
         $this->assertArrayNotHasKey('phone', $item);
     }
 
+    public function test_app_card_fields_and_registered_total(): void
+    {
+        $this->contractor('شركة متعددة', '921_g', 'active', ['specialties' => [
+            ['field_lk_type' => 30, 'specialization_lk_type' => 60, 'classification' => 'ثالثة'],
+            ['field_lk_type' => 30, 'specialization_lk_type' => 80, 'classification' => 'اولى ب'],
+            ['field_lk_type' => 20, 'specialization_lk_type' => 20, 'classification' => 'ثانية'],
+        ]]);
+        $this->contractor('شركة ثانية', '922_g');
+        $this->contractor('شركة قيد المراجعة', '923_g', 'pending');
+
+        $res = $this->getJson('/api/v1/contractors-directory?search=متعددة')->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('meta.registered_total', 2);
+
+        $fields = collect($res->json('items.0.fields'))->keyBy('code');
+        $this->assertSame('أولى ب', $fields[30]['top_grade']);
+        $this->assertSame('ثانية', $fields[20]['top_grade']);
+    }
+
     public function test_directory_filters_endpoint_lists_options(): void
     {
         $this->getJson('/api/v1/contractors-directory/filters')
@@ -122,6 +141,9 @@ class ContractorDirectoryTest extends TestCase
         $res = $this->withServerVariables(['HTTP_HOST' => 'api.pcuorg.cloud'])
             ->getJson('http://api.pcuorg.cloud/api/v1/contractors-directory')->assertOk();
 
-        $res->assertJsonCount(1, 'items')->assertJsonPath('items.0.membership_number', '575_g');
+        $res->assertJsonCount(1, 'items')->assertJsonPath('items.0.membership_number', '575_g')
+            ->assertJsonPath('meta.registered_total', 1)
+            ->assertJsonPath('items.0.fields.0.code', 20)
+            ->assertJsonPath('items.0.fields.0.top_grade', 'ثانية');
     }
 }
