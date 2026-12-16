@@ -35,6 +35,7 @@ const HERO_IMAGES: Record<string, string> = {
   '/landing/events': 'events',
   '/landing/condolences': 'condolences',
   '/landing/congratulations': 'congratulations',
+  '/landing/martyrs': 'condolences',
 }
 function heroStyle(path: string) {
   const name = HERO_IMAGES[path.replace(/\/+$/, '')]
