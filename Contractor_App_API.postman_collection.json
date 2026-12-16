@@ -3821,6 +3821,139 @@
 						},
 						"description": "**GET** `/api/v1/app/settings` — *عام (بدون توكن)*\n\nمعلومات الدفع (payment_info.bank_accounts)، تواصل الدعم، روابط تواصل اجتماعي، وexchange_rates الجديد: {ILS: {rate_to_jod, source, fetched_at}, USD: {...}} — سعر متوسط buy/sell من سلطة النقد الفلسطينية (نفس مصدر تأكيد المحاسب)، للمعاينة الحية قبل رفع إشعار التحويل."
 					}
+				},
+				{
+					"name": "Contractors Directory — دليل شركات المقاولات",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/contractors-directory?per_page=10&page=1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"contractors-directory"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "",
+									"description": "اسم الشركة أو رقم العضوية (567 أو 567_g) أو المفوض — يتجاهل الهمزات والتشكيل والأرقام الهندية",
+									"disabled": true
+								},
+								{
+									"key": "status",
+									"value": "",
+									"description": "active | expired | suspended",
+									"disabled": true
+								},
+								{
+									"key": "field",
+									"value": "",
+									"description": "كود المجال من /contractors-directory/filters",
+									"disabled": true
+								},
+								{
+									"key": "specialization",
+									"value": "",
+									"description": "كود الاختصاص",
+									"disabled": true
+								},
+								{
+									"key": "grade",
+									"value": "",
+									"description": "كود الدرجة (اولى أ، اولى ب، ثانية...)",
+									"disabled": true
+								},
+								{
+									"key": "per_page",
+									"value": "10",
+									"description": "1–60، الافتراضي 6"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": ""
+								}
+							]
+						},
+						"description": "GET /api/v1/contractors-directory — عام، بدون توكن (throttle 60/دقيقة). شاشة \"دليل شركات المقاولات\" بالتطبيق.\n\nربط الشاشة بالاستجابة:\n- رقم الرأس (\"391 شركة مسجلة لدى الاتحاد\"): `meta.registered_total` — ثابت مهما كان البحث أو الفلاتر.\n- التذييل (\"عرض 4 من 391 شركة\"): عدد `items` المحمّلة لحد الآن من `meta.total` (نتائج البحث الحالي). في صفحة تالية لما `meta.current_page < meta.last_page`.\n- اسم الشركة `name`، رقم العضوية `membership_number`، \"منذ 2026\" = `member_since` (ممكن null).\n- الشعار `logo_url` (null = أيقونة المبنى الافتراضية).\n- شارة الحالة `membership_status`: `active` (عضوية نشطة، أخضر) | `expired` (منتهية) | `suspended` (موقوفة، أحمر). `status_label` نص جاهز من السيرفر.\n- شارات المجالات: كل عنصر بـ`fields` → `name` + `top_grade` (أعلى درجة مختصرة: \"أولى ب\"، \"ثانية\")، و`code` لتثبيت لون الشارة لكل مجال. اعرض أول 3 والباقي `+N`. `grades` و`specializations` للتفاصيل الكاملة.\n- الترتيب: العضويات النشطة أولاً ثم أبجدياً.\n\nما بيرجعوا: الحسابات التجريبية (is_test) والمقاولين قيد المراجعة.\n\nعلى staging (`api.pcuorg.cloud`) الدليل بيقرأ دليل الإنتاج العام (قراءة فقط، كاش 10 دقائق)، فـ`phone`/`authorized_person`/`logo_url`/`member_since` بتكون null هناك."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{base_url}}/contractors-directory?per_page=10&page=1",
+									"host": [
+										"{{base_url}}"
+									],
+									"path": [
+										"contractors-directory"
+									],
+									"query": [
+										{
+											"key": "per_page",
+											"value": "10",
+											"description": ""
+										},
+										{
+											"key": "page",
+											"value": "1",
+											"description": ""
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								}
+							],
+							"body": "{\n  \"status\": true,\n  \"message\": \"تمت العملية بنجاح\",\n  \"status_code\": 200,\n  \"items\": [\n    {\n      \"name\": \"شركة أبو زيادة للتجارة العامة والمقاولات\",\n      \"membership_number\": \"78_g\",\n      \"city\": null,\n      \"authorized_person\": \"محمد أبو زيادة\",\n      \"phone\": \"0599000000\",\n      \"phone_is_mobile\": true,\n      \"logo_url\": null,\n      \"member_since\": 2026,\n      \"membership_status\": \"active\",\n      \"status_label\": \"عضوية سارية\",\n      \"fields\": [\n        {\n          \"code\": 30,\n          \"name\": \"ابنية\",\n          \"grades\": [\n            \"الدرجة الأولى (ب)\"\n          ],\n          \"top_grade\": \"أولى ب\",\n          \"specializations\": [\n            {\n              \"name\": \"الأبنية\",\n              \"grade\": \"الدرجة الأولى (ب)\"\n            }\n          ]\n        },\n        {\n          \"code\": 20,\n          \"name\": \"طرق\",\n          \"grades\": [\n            \"الدرجة الثانية\"\n          ],\n          \"top_grade\": \"ثانية\",\n          \"specializations\": [\n            {\n              \"name\": \"الطرق\",\n              \"grade\": \"الدرجة الثانية\"\n            }\n          ]\n        }\n      ],\n      \"specializations\": [\n        {\n          \"name\": \"الأبنية\",\n          \"grade\": \"الدرجة الأولى (ب)\"\n        },\n        {\n          \"name\": \"الطرق\",\n          \"grade\": \"الدرجة الثانية\"\n        }\n      ]\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"last_page\": 40,\n    \"per_page\": 10,\n    \"total\": 391,\n    \"registered_total\": 391\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Contractors Directory — Filters (خيارات زر الفلترة)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/contractors-directory/filters",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"contractors-directory",
+								"filters"
+							]
+						},
+						"description": "GET /api/v1/contractors-directory/filters — عام. خيارات شاشة الفلترة: `items.fields[]` (value/label + specializations[] لكل مجال)، `items.grades[]` (value/label)، `items.statuses[]`. قيم `value` هي اللي بتنبعت لـ`field`/`specialization`/`grade`/`status` بالدليل. النقطة البرتقالية على زر الفلتر = في فلتر مفعّل."
+					},
+					"response": []
 				}
 			]
 		},

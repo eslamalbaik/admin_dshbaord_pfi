@@ -18,9 +18,16 @@ export interface CongratulationItem {
 
 export interface MartyrItem {
   id: number
+  // شهيد أو فقيد (وفاة طبيعية)
+  kind: 'martyr' | 'deceased'
   name: string
   title: string
+  location: string
   date: string
+  // رابط الصورة الشخصية؛ بدونها بتظهر صورة بديلة
+  photo?: string
+  // كلمة الاتحاد في الوداع
+  tribute: string
 }
 
 export const condolences: CondolenceItem[] = [
@@ -45,16 +52,43 @@ export const congratulations: CongratulationItem[] = [
   { id: 5, category: 'special', title: 'تهنئة بالمولود الجديد', excerpt: 'نبارك لزميلنا قدوم مولوده الجديد، جعله الله قرة عين لوالديه وبارك لهما فيه.', date: '2026-08-12' },
 ]
 
+const martyrTribute = (name: string) =>
+  `ينعى اتحاد المقاولين الفلسطينيين الزميل ${name}، الذي ارتقى شهيداً وهو على رأس عمله في ميدان البناء والإعمار. `
+  + 'كان مثالاً في الإخلاص والتفاني، وترك بصمة طيبة في كل مشروع شارك فيه. نسأل الله أن يتقبّله في الشهداء، '
+  + 'وأن يلهم أهله وذويه وزملاءه جميل الصبر وحسن العزاء.'
+
+const deceasedTribute = (name: string) =>
+  `بقلوب مؤمنة بقضاء الله وقدره، ينعى اتحاد المقاولين الفلسطينيين الزميل ${name}، أحد أعضاء الاتحاد الأوفياء `
+  + 'الذين أفنوا أعمارهم في خدمة قطاع المقاولات. نسأل الله أن يتغمّده بواسع رحمته ويسكنه فسيح جناته، '
+  + 'وإنا لله وإنا إليه راجعون.'
+
+const entry = (id: number, kind: MartyrItem['kind'], name: string, title: string, location: string, date: string): MartyrItem =>
+  ({ id, kind, name, title, location, date, tribute: kind === 'martyr' ? martyrTribute(name) : deceasedTribute(name) })
+
 export const martyrs: MartyrItem[] = [
-  { id: 1, name: 'م. أحمد محمد علي', title: 'مهندس موقع', date: '2025-08-12' },
-  { id: 2, name: 'م. خالد سامي النجار', title: 'مهندس مدني', date: '2025-08-05' },
-  { id: 3, name: 'محمود إبراهيم شعث', title: 'مقاول إنشاءات', date: '2025-07-19' },
-  { id: 4, name: 'م. يوسف عمر الحلو', title: 'مشرف مشاريع', date: '2025-07-02' },
-  { id: 5, name: 'رائد سالم أبو عودة', title: 'مقاول طرق', date: '2025-06-14' },
-  { id: 6, name: 'م. سعيد ماهر القيشاوي', title: 'مهندس معماري', date: '2025-05-30' },
+  entry(1, 'martyr', 'م. أحمد محمد علي', 'مهندس موقع . عضو الاتحاد', 'غزة', '2025-08-12'),
+  entry(2, 'martyr', 'م. خالد سامي النجار', 'مهندس مدني . عضو الاتحاد', 'خانيونس', '2025-08-05'),
+  entry(3, 'deceased', 'الحاج محمود سليمان الأغا', 'مقاول . عضو الاتحاد', 'خانيونس', '2025-07-28'),
+  entry(4, 'martyr', 'محمود إبراهيم شعث', 'مقاول إنشاءات . عضو الاتحاد', 'رفح', '2025-07-19'),
+  entry(5, 'martyr', 'م. يوسف عمر الحلو', 'مشرف مشاريع . عضو الاتحاد', 'غزة', '2025-07-02'),
+  entry(6, 'deceased', 'سالم عبد الله أبو شمالة', 'مقاول . عضو الاتحاد', 'دير البلح', '2025-06-21'),
+  entry(7, 'martyr', 'رائد سالم أبو عودة', 'مقاول طرق . عضو الاتحاد', 'جباليا', '2025-06-14'),
+  entry(8, 'martyr', 'م. سعيد ماهر القيشاوي', 'مهندس معماري . عضو الاتحاد', 'غزة', '2025-05-30'),
+  entry(9, 'deceased', 'م. فؤاد حسن الشوا', 'مقاول . عضو الاتحاد', 'غزة', '2025-05-11'),
+  entry(10, 'martyr', 'عماد خليل أبو ريدة', 'مقاول بنية تحتية . عضو الاتحاد', 'خانيونس', '2025-04-26'),
+  entry(11, 'martyr', 'م. باسل ناصر حمدان', 'مهندس كهرباء . عضو الاتحاد', 'النصيرات', '2025-04-03'),
+  entry(12, 'deceased', 'الحاج عبد الرحمن الفرا', 'مقاول . عضو الاتحاد', 'خانيونس', '2025-03-17'),
 ]
 
 export function formatSocialDate(d: string): string {
   const [y, m, day] = d.split('-')
   return `${y} / ${m} / ${day}`
+}
+
+const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+
+// "2025-08-12" ← "12 أغسطس 2025"
+export function formatSocialDateLong(d: string): string {
+  const [y, mo, day] = d.split('-')
+  return `${Number(day)} ${AR_MONTHS[Number(mo) - 1]} ${y}`
 }
