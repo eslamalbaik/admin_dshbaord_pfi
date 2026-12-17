@@ -50,7 +50,7 @@ declare module 'vue-router/auto-routes' {
     'events': RouteRecordInfo<'events', '/events', Record<never, never>, Record<never, never>>,
     'faqs': RouteRecordInfo<'faqs', '/faqs', Record<never, never>, Record<never, never>>,
     'forgot-password': RouteRecordInfo<'forgot-password', '/forgot-password', Record<never, never>, Record<never, never>>,
-    'landing': RouteRecordInfo<'landing', '/landing', Record<never, never>, Record<never, never>>,
+    'landing': RouteRecordInfo<'landing', '/', Record<never, never>, Record<never, never>>,
     'landing-about': RouteRecordInfo<'landing-about', '/landing/about', Record<never, never>, Record<never, never>>,
     'landing-board': RouteRecordInfo<'landing-board', '/landing/board', Record<never, never>, Record<never, never>>,
     'landing-committees': RouteRecordInfo<'landing-committees', '/landing/committees', Record<never, never>, Record<never, never>>,

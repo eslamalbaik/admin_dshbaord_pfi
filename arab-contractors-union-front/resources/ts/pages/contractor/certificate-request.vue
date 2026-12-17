@@ -136,7 +136,7 @@ function apiHeaders() {
 
 function logout() {
   localStorage.removeItem('contractor_token')
-  router.push('/landing')
+  router.push('/')
 }
 
 async function fetchData() {
@@ -302,7 +302,7 @@ function fmtMoney(v: string | number | null) {
       <!-- Header -->
       <header class="cr-header">
         <div class="cr-container hdr-inner">
-          <RouterLink to="/landing" class="hdr-brand">
+          <RouterLink to="/" class="hdr-brand">
             <img src="/logo.png" alt="الاتحاد" class="hdr-logo" />
             <div>
               <span class="hdr-title">اتحاد المقاولين الفلسطينيين</span>

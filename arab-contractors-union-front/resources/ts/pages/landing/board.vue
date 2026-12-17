@@ -101,7 +101,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.b
       <div class="page-hero-shapes"><div class="ph-s ph-s1" /><div class="ph-s ph-s2" /></div>
       <div class="pub-cont page-hero-inner">
         <div class="page-breadcrumb">
-          <RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>مجلس الإدارة</span>
+          <RouterLink to="/">الرئيسية</RouterLink><span>/</span><span>مجلس الإدارة</span>
         </div>
         <h1 class="page-hero-title">مجلس الإدارة</h1>
         <p class="page-hero-desc">مجلس إدارة اتحاد المقاولين الفلسطينيين — المحافظات الجنوبية (الدورة الانتخابية الثانية عشر 2023 – 2026)</p>

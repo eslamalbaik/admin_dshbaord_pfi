@@ -5,14 +5,14 @@
 //   dist/landing.html و dist/landing/<page>.html  → نفس التطبيق + meta + JSON-LD + نصّ الصفحة بـ HTML دلالي
 //   dist/landing/news/<slug>.html                 → لكل خبر (من الـ API وقت البناء؛ إذا فشل الطلب منكمّل بدونها)
 //   dist/sitemap.xml و dist/llms.txt و dist/robots.txt
-// nginx بيخدم dist/landing/*.html بـ try_files $uri.html (انظر CLAUDE.md → "SEO pages").
+// nginx بيخدم dist/landing/*.html بـ try_files $uri.html، والجذر / بـ dist/landing.html (انظر CLAUDE.md → "SEO / GEO pages").
 // المحتوى نفسه بـ resources/ts/seo/sitePages.ts و resources/ts/utils/publicFaqs.ts.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { loadEnv } from 'vite'
 import type { Plugin } from 'vite'
-import { HOME_SEO, LANDING_SEO, ORG, ORG_SUMMARY, ORG_SUMMARY_EN, SITE_AUTHOR, SITE_NAME, SITE_NAME_EN, SITE_OG_IMAGE, fullTitle } from './resources/ts/seo/sitePages'
+import { HOME_SEO, LANDING_SEO, ORG, landingPath, ORG_SUMMARY, ORG_SUMMARY_EN, SITE_AUTHOR, SITE_NAME, SITE_NAME_EN, SITE_OG_IMAGE, fullTitle } from './resources/ts/seo/sitePages'
 import type { SeoPage } from './resources/ts/seo/sitePages'
 import { PUBLIC_FAQS } from './resources/ts/utils/publicFaqs'
 
@@ -87,7 +87,7 @@ function htmlToParagraphs(html: string): string[] {
 
 const truncate = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…`)
 
-const pageUrl = (env: SeoEnv, slug: string) => `${env.siteUrl}/landing${slug ? `/${slug}` : ''}`
+const pageUrl = (env: SeoEnv, slug: string) => `${env.siteUrl}${landingPath(slug)}`
 
 // ─── JSON-LD ────────────────────────────────────────────────────────────────
 
@@ -98,7 +98,7 @@ function orgNodes(env: SeoEnv) {
       '@id': `${env.siteUrl}/#organization`,
       'name': SITE_NAME,
       'alternateName': [SITE_NAME_EN, 'PCU'],
-      'url': `${env.siteUrl}/landing`,
+      'url': `${env.siteUrl}/`,
       'logo': { '@type': 'ImageObject', 'url': `${env.siteUrl}/logo.png` },
       'image': `${env.siteUrl}${SITE_OG_IMAGE}`,
       'description': ORG_SUMMARY,
@@ -127,7 +127,7 @@ function orgNodes(env: SeoEnv) {
       '@id': `${env.siteUrl}/#website`,
       'name': SITE_NAME,
       'alternateName': SITE_NAME_EN,
-      'url': `${env.siteUrl}/landing`,
+      'url': `${env.siteUrl}/`,
       'inLanguage': 'ar',
       'publisher': { '@id': `${env.siteUrl}/#organization` },
     },
@@ -202,11 +202,11 @@ function headTags(env: SeoEnv, page: SeoPage, opts: HeadOpts): string {
 // وبيختفي كلياً لما Vue يركب على #app، فالمستخدم ما بيشوفه أبداً.
 function prerenderBody(env: SeoEnv, visible: [string, SeoPage][], heading: string, intro: string, inner: string): string {
   const nav = visible
-    .map(([slug, p]) => `<li><a href="/landing${slug ? `/${slug}` : ''}">${esc(slug ? p.title : 'الرئيسية')}</a></li>`)
+    .map(([slug, p]) => `<li><a href="${landingPath(slug)}">${esc(slug ? p.title : 'الرئيسية')}</a></li>`)
     .join('')
 
   return `<div class="pcu-prerender">
-        <header><p><a href="/landing">${SITE_NAME} — ${SITE_NAME_EN}</a></p><nav aria-label="أقسام الموقع"><ul>${nav}</ul></nav></header>
+        <header><p><a href="/">${SITE_NAME} — ${SITE_NAME_EN}</a></p><nav aria-label="أقسام الموقع"><ul>${nav}</ul></nav></header>
         <main>
           <article>
             <header><h1>${esc(heading)}</h1><p>${esc(intro)}</p></header>
@@ -259,7 +259,7 @@ function robotsTxt(env: SeoEnv): string {
     return '# staging / محلي — ممنوع الفهرسة\nUser-agent: *\nDisallow: /\n'
 
   return [
-    '# الموقع العام (/landing) مفتوح لمحركات البحث ومحركات الذكاء الاصطناعي؛ لوحة التحكم وبوابة المقاول لا.',
+    '# الموقع العام (/ و /landing) مفتوح لمحركات البحث ومحركات الذكاء الاصطناعي؛ لوحة التحكم وبوابة المقاول لا.',
     '# الملفات الثابتة (assets, images...) مسموحة عشان جوجل يقدر يرسم الصفحات.',
     ...AI_BOTS.map(bot => `User-agent: ${bot}`),
     'User-agent: *',
@@ -316,7 +316,7 @@ function llmsTxt(env: SeoEnv, visible: [string, SeoPage][], news: NewsItem[]): s
     `- المقر: ${ORG.city} — ${ORG.street}، فلسطين`,
     `- الهاتف: ${ORG.telephoneDisplay} — البريد الإلكتروني: ${ORG.email}`,
     `- ساعات العمل: ${ORG.hours}`,
-    `- الموقع الرسمي: ${env.siteUrl}/landing`,
+    `- الموقع الرسمي: ${env.siteUrl}/`,
     `- الحسابات الرسمية: ${ORG.sameAs.join(' ، ')}`,
     '',
     '## الصفحات الرئيسية',

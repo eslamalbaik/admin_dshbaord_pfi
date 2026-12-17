@@ -65,7 +65,7 @@ const dialogOpen = computed({
     <div class="page-hero">
       <div class="pub-cont page-hero-inner">
         <div class="page-breadcrumb">
-          <RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>المركز الإعلامي</span><span>/</span><span class="crumb-current">شهداء المهنة</span>
+          <RouterLink to="/">الرئيسية</RouterLink><span>/</span><span>المركز الإعلامي</span><span>/</span><span class="crumb-current">شهداء المهنة</span>
         </div>
         <h1 class="page-hero-title">سجل الشهداء والوفيات</h1>
         <div class="hero-rule" />

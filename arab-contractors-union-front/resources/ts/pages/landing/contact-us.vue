@@ -54,7 +54,7 @@ const inquiryTypes = ['استفسار عام','الانضمام والعضوية
     <div class="page-hero">
       <div class="page-hero-shapes"><div class="ph-s ph-s1" /><div class="ph-s ph-s2" /></div>
       <div class="pub-cont page-hero-inner">
-        <div class="page-breadcrumb"><RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>تواصل معنا</span></div>
+        <div class="page-breadcrumb"><RouterLink to="/">الرئيسية</RouterLink><span>/</span><span>تواصل معنا</span></div>
         <h1 class="page-hero-title">تواصل معنا</h1>
         <p class="page-hero-desc">نحن هنا للإجابة على استفساراتك وتقديم الدعم اللازم — تواصل معنا بأي طريقة تناسبك</p>
       </div>

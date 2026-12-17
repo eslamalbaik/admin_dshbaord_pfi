@@ -185,13 +185,20 @@ Production vs staging is inferred from `VITE_API_BASE_URL` containing `api-produ
 **Needs server state `deploy-vps.sh` does not manage** — in each frontend vhost, before `location /`:
 
 ```nginx
+location = / {
+    try_files /landing.html /index.html;
+    add_header Cache-Control "no-cache" always;
+}
+location = /landing {
+    return 301 /$is_args$args;
+}
 location /landing {
     try_files $uri.html /index.html;
     add_header Cache-Control "no-cache" always;
 }
 ```
 
-Without it the files are harmless but unused. Don't use a directory-per-page layout instead: `try_files $uri/` makes nginx 301 `/landing/board` → `/landing/board/` (tested 2026-12-17).
+The public home page lives at the domain root since 2026-12-17 (`pages/landing/index.vue` has `definePage({ path: '/' })`; `/landing` redirects to `/` in `additional-routes.ts`, and the old `/` → `/under-construction` redirect is gone). Its static file is still `dist/landing.html`, hence `location = /`. Without these blocks the files are harmless but unused. Don't use a directory-per-page layout instead: `try_files $uri/` makes nginx 301 `/landing/board` → `/landing/board/` (tested 2026-12-17).
 
 ### Uploads under `storage/app/public/`
 

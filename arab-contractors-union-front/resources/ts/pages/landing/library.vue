@@ -32,7 +32,7 @@ const filteredFiles = computed(() => {
         <div class="page-hero">
       <div class="page-hero-shapes"><div class="ph-s ph-s1" /><div class="ph-s ph-s2" /></div>
       <div class="pub-cont page-hero-inner">
-        <div class="page-breadcrumb"><RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>مكتبة الملفات</span></div>
+        <div class="page-breadcrumb"><RouterLink to="/">الرئيسية</RouterLink><span>/</span><span>مكتبة الملفات</span></div>
         <h1 class="page-hero-title">مكتبة الملفات والنماذج</h1>
         <p class="page-hero-desc">مكتبة رقمية شاملة تضم النماذج والاستمارات والأدلة والتقارير والتعاميم</p>
       </div>

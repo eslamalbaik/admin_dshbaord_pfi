@@ -236,7 +236,7 @@ onMounted(() => {
       <div class="vp-hero-glow vp-hero-glow--b" />
       <div class="pub-cont vp-hero-inner">
         <nav class="vp-crumb" :aria-label="t.crumbAria">
-          <RouterLink to="/landing">{{ t.home }}</RouterLink>
+          <RouterLink to="/">{{ t.home }}</RouterLink>
           <span>/</span>
           <span>{{ t.crumb }}</span>
         </nav>

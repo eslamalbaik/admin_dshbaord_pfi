@@ -40,7 +40,7 @@ const levelBg: Record<string,string> = { مبتدئ:'#e8f5e9', متوسط:'#fff8
       <div class="page-hero-shapes"><div class="ph-s ph-s1" /><div class="ph-s ph-s2" /></div>
       <div class="pub-cont page-hero-inner">
         <div class="page-breadcrumb">
-          <RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>التدريب وبناء القدرات</span>
+          <RouterLink to="/">الرئيسية</RouterLink><span>/</span><span>التدريب وبناء القدرات</span>
         </div>
         <h1 class="page-hero-title">التدريب وبناء القدرات</h1>
         <p class="page-hero-desc">برامج تدريبية وتأهيلية متخصصة لتطوير الكفاءات المهنية والمؤسسية لشركات المقاولات، ورفع جاهزيتها للمنافسة وتنفيذ مشاريع إعادة الإعمار وفق المعايير والممارسات الدولية.</p>

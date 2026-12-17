@@ -24,7 +24,7 @@ onMounted(async () => {
     const data = await r.json()
     if (data?.items?.valid) {
       localStorage.setItem('maintenance_preview', '1')
-      router.replace('/landing')
+      router.replace('/')
 
       return
     }
@@ -95,7 +95,7 @@ onMounted(async () => {
         </h2>
         <VBtn
           class="mt-4"
-          to="/landing"
+          to="/"
         >
           العودة للرئيسية
         </VBtn>

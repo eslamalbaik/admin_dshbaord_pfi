@@ -3,11 +3,11 @@ import type { RouteRecordRaw } from 'vue-router/auto'
 // 👉 Redirects
 export const redirects: RouteRecordRaw[] = [
   {
-    // الجذر (الدومين الرئيسي) قيد الإنشاء؛ صفحة الـ landing تُفتح مباشرةً عبر /landing.
+    // الصفحة الرئيسية صارت على الجذر (pages/landing/index.vue → path: '/')؛ الروابط القديمة لـ /landing بتتحوّل لهون.
     // لوحة التحكم يدخلها الأدمن من /admin/login أو /dashboards مباشرة.
-    path: '/',
+    path: '/landing',
     name: 'home',
-    redirect: '/under-construction',
+    redirect: '/',
   },
 ]
 

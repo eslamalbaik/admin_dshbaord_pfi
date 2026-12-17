@@ -32,7 +32,7 @@ const filteredDocs = computed(() => files.value
       <div class="page-hero-shapes"><div class="ph-s ph-s1" /><div class="ph-s ph-s2" /></div>
       <div class="pub-cont page-hero-inner">
         <div class="page-breadcrumb">
-          <RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>التشريعات والأنظمة</span>
+          <RouterLink to="/">الرئيسية</RouterLink><span>/</span><span>التشريعات والأنظمة</span>
         </div>
         <h1 class="page-hero-title">التشريعات والأنظمة</h1>
         <p class="page-hero-desc">القوانين والأنظمة وعقود الفيديك والأدلة الإرشادية المتعلقة بقطاع المقاولات</p>

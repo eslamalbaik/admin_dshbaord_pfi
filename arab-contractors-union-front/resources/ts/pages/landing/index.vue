@@ -13,7 +13,9 @@ import {
   FileText, Hourglass, Loader2, MapPin, Play, Search, SearchX, ShieldCheck, UserCheck, UserRound,
 } from 'lucide-vue-next'
 
+// الصفحة الرئيسية للموقع العام على جذر الدومين (pcu.org.ps/)؛ /landing بيتحوّل لهون (additional-routes.ts)
 definePage({
+  path: '/',
   meta: { layout: 'landing', public: true, unauthenticatedOnly: false },
 })
 

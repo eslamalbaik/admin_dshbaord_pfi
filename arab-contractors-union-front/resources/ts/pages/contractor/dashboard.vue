@@ -30,7 +30,7 @@ function apiHeaders() { return { Authorization: `Bearer ${token.value}` } }
 
 function logout() {
   localStorage.removeItem('contractor_token')
-  router.push('/landing')
+  router.push('/')
 }
 
 onMounted(() => window.addEventListener('contractor-logged-out', logout))

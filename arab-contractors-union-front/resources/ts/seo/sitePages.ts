@@ -59,7 +59,7 @@ export const HOME_SEO: SeoPage = {
   ],
 }
 
-// المفتاح = المسار بدون /landing/ (والصفحة الرئيسية = '')
+// المفتاح = المسار بدون /landing/ (والصفحة الرئيسية = '' — رابطها جذر الدومين /)
 export const LANDING_SEO: Record<string, SeoPage> = {
   '': HOME_SEO,
   'about': {
@@ -174,8 +174,13 @@ export const LANDING_SEO: Record<string, SeoPage> = {
   },
 }
 
-// '/landing/news/123' → صفحة القسم (الأخبار)، مسار غير معروف → null
+// رابط الصفحة على الموقع: الرئيسية على الجذر، والباقي تحت /landing
+export const landingPath = (slug: string) => (slug ? `/landing/${slug}` : '/')
+
+// '/' → الرئيسية، '/landing/news/123' → صفحة القسم (الأخبار)، مسار غير معروف → null
 export function resolveLandingSeo(path: string): SeoPage | null {
+  if (path === '/')
+    return HOME_SEO
   const m = path.replace(/\/+$/, '').match(/^\/landing(?:\/([^/]+))?/)
   if (!m)
     return null

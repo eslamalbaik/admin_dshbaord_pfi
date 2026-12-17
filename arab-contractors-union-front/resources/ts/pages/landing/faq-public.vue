@@ -36,7 +36,7 @@ function toggle(id: number) { openId.value = openId.value === id ? null : id }
     <div class="page-hero">
       <div class="page-hero-shapes"><div class="ph-s ph-s1" /><div class="ph-s ph-s2" /></div>
       <div class="pub-cont page-hero-inner">
-        <div class="page-breadcrumb"><RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>الأسئلة الشائعة</span></div>
+        <div class="page-breadcrumb"><RouterLink to="/">الرئيسية</RouterLink><span>/</span><span>الأسئلة الشائعة</span></div>
         <h1 class="page-hero-title">الأسئلة الشائعة</h1>
         <p class="page-hero-desc">إجابات على أكثر الأسئلة شيوعاً حول الاتحاد وخدماته</p>
       </div>

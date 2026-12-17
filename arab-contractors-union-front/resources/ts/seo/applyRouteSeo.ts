@@ -41,7 +41,7 @@ export function applyRouteSeo(path: string): string | null {
   }
 
   const title = fullTitle(page)
-  const url = `${__SEO_SITE_URL__}${path.replace(/\/+$/, '')}`
+  const url = `${__SEO_SITE_URL__}${path === '/' ? '/' : path.replace(/\/+$/, '')}`
 
   setMeta('name', 'robots', __SEO_ROBOTS__)
   setMeta('name', 'description', page.description)

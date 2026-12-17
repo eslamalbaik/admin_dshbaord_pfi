@@ -195,7 +195,7 @@ async function handleResendOtp() {
             <li><span class="rg-perk-ico"><Handshake :size="18" /></span> اطّلاع مباشر على العطاءات والأخبار</li>
           </ul>
 
-          <RouterLink to="/landing" class="rg-back">
+          <RouterLink to="/" class="rg-back">
             <ArrowLeft :size="15" /> العودة للصفحة الرئيسية
           </RouterLink>
         </div>

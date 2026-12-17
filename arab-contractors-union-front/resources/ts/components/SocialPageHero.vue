@@ -17,7 +17,7 @@ defineProps<{
     <div class="sh-cont sh-inner">
       <div class="sh-text">
         <div class="sh-crumb">
-          <RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>اجتماعيات</span><span>/</span><span>{{ title }}</span>
+          <RouterLink to="/">الرئيسية</RouterLink><span>/</span><span>اجتماعيات</span><span>/</span><span>{{ title }}</span>
         </div>
         <h1 class="sh-title">{{ title }}</h1>
         <div class="sh-rule" />

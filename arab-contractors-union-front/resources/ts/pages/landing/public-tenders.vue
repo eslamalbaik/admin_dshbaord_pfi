@@ -231,7 +231,7 @@ function openTender(t: Tender) {
         <div class="page-hero">
       <div class="page-hero-shapes"><div class="ph-s ph-s1" /><div class="ph-s ph-s2" /></div>
       <div class="pub-cont page-hero-inner">
-        <div class="page-breadcrumb"><RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>العطاءات</span></div>
+        <div class="page-breadcrumb"><RouterLink to="/">الرئيسية</RouterLink><span>/</span><span>العطاءات</span></div>
         <h1 class="page-hero-title">العطاءات</h1>
         <p class="page-hero-desc">أحدث العطاءات الحكومية المتاحة للشركات الأعضاء في الاتحاد</p>
       </div>

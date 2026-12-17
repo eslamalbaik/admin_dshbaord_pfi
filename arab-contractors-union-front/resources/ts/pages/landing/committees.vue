@@ -12,7 +12,7 @@ definePage({ meta: { layout: 'landing', public: true, unauthenticatedOnly: false
       <div class="page-hero-shapes"><div class="ph-s ph-s1" /><div class="ph-s ph-s2" /></div>
       <div class="pub-cont page-hero-inner">
         <div class="page-breadcrumb">
-          <RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>اللجان</span>
+          <RouterLink to="/">الرئيسية</RouterLink><span>/</span><span>اللجان</span>
         </div>
         <h1 class="page-hero-title">اللجان</h1>
         <p class="page-hero-desc">لجان الاتحاد الداخلية التي تعمل على تطوير قطاع المقاولات وخدمة أعضاء الهيئة العامة</p>

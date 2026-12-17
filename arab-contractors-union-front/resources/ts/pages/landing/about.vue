@@ -56,7 +56,7 @@ const facts = [
       </div>
       <div class="pub-cont page-hero-inner">
         <div class="page-breadcrumb">
-          <RouterLink to="/landing">الرئيسية</RouterLink>
+          <RouterLink to="/">الرئيسية</RouterLink>
           <span>/</span>
           <span>عن الاتحاد</span>
         </div>

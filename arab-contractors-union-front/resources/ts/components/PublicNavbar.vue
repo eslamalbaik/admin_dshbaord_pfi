@@ -31,7 +31,7 @@ const localProfile = ref<any>(null)
 
 
 const allNavLinks = [
-  { label: 'الرئيسية', href: '/landing' },
+  { label: 'الرئيسية', href: '/' },
   {
     label: 'عن الاتحاد', href: '#',
     children: [
@@ -94,7 +94,7 @@ const activeLabel = computed(() => {
   const path = route.path
   const hit = navLinks.find(l => l.children
     ? l.children.some(c => path === c.href || path.startsWith(`${c.href}/`))
-    : l.href === path || (l.href !== '/landing' && path.startsWith(`${l.href}/`)))
+    : l.href === path || (l.href !== '/' && path.startsWith(`${l.href}/`)))
 
   return hit?.label ?? null
 })
@@ -262,7 +262,7 @@ onUnmounted(() => {
     <!-- Navbar -->
     <nav class="pub-navbar">
       <div class="pub-container"><div ref="navInner" class="pub-nb-inner" :class="{ 'has-account': !!localProfile, 'is-tight': navTight }">
-        <RouterLink to="/landing" class="pub-brand">
+        <RouterLink to="/" class="pub-brand">
           <img src="/logo.png" alt="اتحاد المقاولين الفلسطينيين" class="pub-brand-logo" />
           <span class="pub-brand-name">اتحاد المقاولين الفلسطينيين<small>Palestinian Contractors Union</small></span>
         </RouterLink>

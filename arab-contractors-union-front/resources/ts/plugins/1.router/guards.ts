@@ -30,7 +30,7 @@ const LANDING_URL = (import.meta.env.VITE_LANDING_URL || '').replace(/\/$/, '')
 function redirectStudentToLanding(targetPath = '/student/dashboard') {
   // بدون VITE_LANDING_URL (وضع اتحاد المقاولين): الـ landing داخلية على نفس الدومين.
   if (!LANDING_URL) {
-    window.location.href = '/landing'
+    window.location.href = '/'
     return
   }
 
@@ -44,6 +44,9 @@ function redirectStudentToLanding(targetPath = '/student/dashboard') {
   }
   window.location.href = url.toString()
 }
+
+// الموقع العام: الرئيسية على الجذر وباقي الصفحات تحت /landing
+const isPublicSitePath = (path: string) => path === '/' || path.startsWith('/landing')
 
 const SITE_TITLE = themeConfig.app.title
 
@@ -84,11 +87,11 @@ export const setupGuards = (router: _RouterTyped<RouteNamedMap & { [key: string]
 
   router.beforeEach(async (to, from) => {
     // الموقع العام: الشعار يظهر فوراً عند الانتقال بين صفحاتين مختلفتين (مش عند تغيير الـquery بنفس الصفحة)
-    routeLoading.start(to.path.startsWith('/landing') && to.path !== from.path && from.name ? 0 : undefined)
+    routeLoading.start(isPublicSitePath(to.path) && to.path !== from.path && from.name ? 0 : undefined)
 
     // صفحة عامة مخفية على هالبيئة (VITE_HIDDEN_PAGES) — الرابط المباشر بيرجع للرئيسية
     if (isPageHidden(to.path))
-      return { path: '/landing', replace: true }
+      return { path: '/', replace: true }
 
     /*
      * Public routes: accessible by everyone without any restrictions.
@@ -176,7 +179,7 @@ export const setupGuards = (router: _RouterTyped<RouteNamedMap & { [key: string]
     document.title = applyRouteSeo(to.path) ?? resolveDocumentTitle(to.name)
 
     // الموقع العام: الشعار يكمّل تجميعه بسرعة (≈1.1 ثانية) بدل 2 ثانية المخصّصة للداشبورد
-    routeLoading.done(to.path.startsWith('/landing') ? 1100 : undefined)
+    routeLoading.done(isPublicSitePath(to.path) ? 1100 : undefined)
   })
 
   router.onError((error, to) => {
