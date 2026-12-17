@@ -625,7 +625,7 @@ async function deleteTenderDocument(id: number) {
     </Transition>
 
     <div v-if="authError" class="auth-wall">
-      <img src="/logo.png" alt="الاتحاد" class="aw-logo" />
+      <img src="/logo.png?v=2" alt="الاتحاد" class="aw-logo" />
       <h2>يجب تسجيل الدخول أولاً</h2>
       <RouterLink to="/contractor/login" class="md-btn primary">تسجيل الدخول</RouterLink>
     </div>

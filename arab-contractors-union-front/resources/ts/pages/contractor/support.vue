@@ -207,7 +207,7 @@ onMounted(async () => {
   <div dir="rtl" class="sp-page">
     <!-- ─── Unauthenticated ─── -->
     <div v-if="authError" class="auth-wall">
-      <img src="/logo.png" alt="الاتحاد" class="aw-logo" />
+      <img src="/logo.png?v=2" alt="الاتحاد" class="aw-logo" />
       <h2>يجب تسجيل الدخول أولاً</h2>
       <p>سجّل دخولك للوصول إلى خدمة الدعم الفني.</p>
       <RouterLink to="/contractor/login" class="aw-btn">تسجيل الدخول</RouterLink>
@@ -225,7 +225,7 @@ onMounted(async () => {
       <header class="sp-header">
         <div class="sp-container hdr-inner">
           <RouterLink to="/" class="hdr-brand">
-            <img src="/logo.png" alt="الاتحاد" class="hdr-logo" />
+            <img src="/logo.png?v=2" alt="الاتحاد" class="hdr-logo" />
             <div>
               <span class="hdr-title">اتحاد المقاولين الفلسطينيين</span>
               <span class="hdr-sub">الدعم الفني والشكاوي</span>

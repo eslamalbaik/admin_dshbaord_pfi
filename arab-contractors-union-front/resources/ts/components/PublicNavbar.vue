@@ -263,7 +263,7 @@ onUnmounted(() => {
     <nav class="pub-navbar">
       <div class="pub-container"><div ref="navInner" class="pub-nb-inner" :class="{ 'has-account': !!localProfile, 'is-tight': navTight }">
         <RouterLink to="/" class="pub-brand">
-          <img src="/logo.png" alt="اتحاد المقاولين الفلسطينيين" class="pub-brand-logo" />
+          <img src="/logo.png?v=2" alt="اتحاد المقاولين الفلسطينيين" class="pub-brand-logo" />
           <span class="pub-brand-name">اتحاد المقاولين الفلسطينيين<small>Palestinian Contractors Union</small></span>
         </RouterLink>
 

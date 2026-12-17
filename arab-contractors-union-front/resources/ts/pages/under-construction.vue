@@ -24,7 +24,7 @@ onMounted(async () => {
   <div class="uc-wrap" dir="rtl">
     <div class="uc-card">
       <img
-        src="/logo.png"
+        src="/logo.png?v=2"
         alt="اتحاد المقاولين الفلسطينيين"
         class="uc-logo"
       >

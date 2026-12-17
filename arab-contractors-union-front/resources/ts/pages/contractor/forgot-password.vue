@@ -143,7 +143,7 @@ async function handleReset() {
       <!-- لوحة العلامة التجارية -->
       <aside class="rg-brand">
         <div class="rg-brand-inner">
-          <div class="rg-logo-wrap"><img src="/logo.png" alt="اتحاد المقاولين الفلسطينيين" class="rg-logo" /></div>
+          <div class="rg-logo-wrap"><img src="/logo.png?v=2" alt="اتحاد المقاولين الفلسطينيين" class="rg-logo" /></div>
           <h1 class="rg-brand-title">اتحاد المقاولين الفلسطينيين</h1>
           <p class="rg-brand-sub">استعادة كلمة المرور</p>
 

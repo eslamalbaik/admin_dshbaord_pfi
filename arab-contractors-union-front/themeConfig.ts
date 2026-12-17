@@ -13,7 +13,7 @@ export const { themeConfig, layoutConfig } = defineThemeConfig({
     title: 'اتحاد المقاولين الفلسطينيين',
     logo: h('div', { style: 'display:flex;align-items:center;gap:8px;' }, [
       h('img', {
-        src: '/logo.png',
+        src: '/logo.png?v=2',
         alt: 'اتحاد المقاولين الفلسطينيين',
         style: 'height:60px;width:auto;object-fit:contain;display:block;flex-shrink:0;',
       }),

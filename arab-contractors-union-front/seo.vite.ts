@@ -99,7 +99,7 @@ function orgNodes(env: SeoEnv) {
       'name': SITE_NAME,
       'alternateName': [SITE_NAME_EN, 'PCU'],
       'url': `${env.siteUrl}/`,
-      'logo': { '@type': 'ImageObject', 'url': `${env.siteUrl}/logo.png` },
+      'logo': { '@type': 'ImageObject', 'url': `${env.siteUrl}/logo.png?v=2` },
       'image': `${env.siteUrl}${SITE_OG_IMAGE}`,
       'description': ORG_SUMMARY,
       'foundingDate': ORG.foundingDate,

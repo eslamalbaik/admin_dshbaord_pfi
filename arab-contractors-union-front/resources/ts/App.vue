@@ -54,7 +54,7 @@ watch(isOnline, (online, wasOnline) => {
   <!-- Splash Screen / Loader during initial auth check -->
   <div v-if="authStore.isInitializing" id="loading-bg">
     <div class="loading-logo">
-      <img src="/logo.png" alt="اتحاد المقاولين الفلسطينيين" style="width:160px;height:160px;object-fit:contain;" />
+      <img src="/logo.png?v=2" alt="اتحاد المقاولين الفلسطينيين" style="width:160px;height:160px;object-fit:contain;" />
     </div>
     <div class="loading">
       <div class="effect-1 effects"></div>

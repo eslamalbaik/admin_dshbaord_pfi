@@ -257,7 +257,7 @@ function fmtMoney(v: string | number | null) {
   <div dir="rtl" class="pg-page">
     <!-- ─── Unauthenticated ─── -->
     <div v-if="authError" class="auth-wall">
-      <img src="/logo.png" alt="الاتحاد" class="aw-logo" />
+      <img src="/logo.png?v=2" alt="الاتحاد" class="aw-logo" />
       <h2>يجب تسجيل الدخول أولاً</h2>
       <p>سجّل دخولك لتجديد عضويتك ودفع رسوم الاشتراك.</p>
       <RouterLink to="/contractor/login" class="aw-btn">تسجيل الدخول</RouterLink>
@@ -275,7 +275,7 @@ function fmtMoney(v: string | number | null) {
       <header class="pg-header">
         <div class="pg-container hdr-inner">
           <RouterLink to="/" class="hdr-brand">
-            <img src="/logo.png" alt="الاتحاد" class="hdr-logo" />
+            <img src="/logo.png?v=2" alt="الاتحاد" class="hdr-logo" />
             <div>
               <span class="hdr-title">اتحاد المقاولين الفلسطينيين</span>
               <span class="hdr-sub">تجديد العضوية — دفع رسوم الاشتراك</span>
