@@ -1,8 +1,20 @@
 <script setup lang="ts">
 import PublicSocialFollow from '@/components/PublicSocialFollow.vue'
+import PublicAppDownloadDialog from '@/components/PublicAppDownloadDialog.vue'
+import { storeUrlForDevice } from '@/utils/mobileApp'
+import { ref } from 'vue'
 import { ClipboardCheck, Award, FileCheck, Scale, GraduationCap, ShieldCheck, Megaphone, ChartColumn, Check, LogIn, Headset } from 'lucide-vue-next'
 
 definePage({ meta: { layout: 'landing', public: true, unauthenticatedOnly: false } })
+
+// خدمات العضو (العضوية، الشهادات، الذمم) من التطبيق: نفس روابط الفوتر وزر "دخول المقاول" بالهيدر —
+// متجر الجهاز على الموبايل، ونافذة باركود التطبيقات على الكمبيوتر
+const showAppDialog = ref(false)
+function openApp() {
+  const storeUrl = storeUrlForDevice()
+  if (storeUrl) { window.location.href = storeUrl; return }
+  showAppDialog.value = true
+}
 
 const services = [
   {
@@ -108,13 +120,14 @@ const services = [
           </div>
 
           <div class="cta-actions">
-            <RouterLink to="/contractor/login" class="cta-btn-p"><LogIn :size="18" /> تسجيل الدخول</RouterLink>
+            <button type="button" class="cta-btn-p" @click="openApp"><LogIn :size="18" /> تسجيل الدخول</button>
             <RouterLink to="/landing/contact-us" class="cta-btn-s"><Headset :size="18" /> تواصل معنا</RouterLink>
           </div>
         </div>
       </div>
     </section>
 
+    <PublicAppDownloadDialog v-model="showAppDialog" />
       </div>
 </template>
 
@@ -176,7 +189,7 @@ const services = [
 .cta-points li { display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; font-weight: 700; color: rgba(255,255,255,.88); }
 .cta-points li svg { color: #f9a825; background: rgba(249,168,37,.16); border-radius: 50%; padding: 3px; box-sizing: content-box; }
 .cta-actions { position: relative; z-index: 1; display: flex; flex-direction: column; gap: .85rem; min-width: 230px; }
-.cta-btn-p, .cta-btn-s { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border-radius: 14px; padding: 1rem 2rem; font-size: 1rem; text-decoration: none; font-family: 'Tajawal', sans-serif; transition: all .25s; }
+.cta-btn-p, .cta-btn-s { border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border-radius: 14px; padding: 1rem 2rem; font-size: 1rem; text-decoration: none; font-family: 'Tajawal', sans-serif; transition: all .25s; }
 .cta-btn-p { background: linear-gradient(135deg,#f9a825,#e65100); color: #fff; font-weight: 800; box-shadow: 0 10px 24px rgba(230,81,0,.35); }
 .cta-btn-p:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(249,168,37,.5); }
 .cta-btn-s { background: #fff; color: #1a237e; font-weight: 800; }
