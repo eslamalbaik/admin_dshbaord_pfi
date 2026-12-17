@@ -457,7 +457,7 @@ a.pub-tb-item:hover { color: #fff; text-decoration: underline; }
   .pub-nb-inner.has-account .pub-nb-actions { gap: .4rem; }
   .pub-nb-inner.has-account .pub-member-pill { padding: .4rem .65rem; font-size: .78rem; }
 }
-/* fitNav() لقى القائمة أعرض من مكانها (مثلاً "تواصل معنا" تحت زر "دخول المقاول") */
+/* احتياط: fitNav() لقى القائمة أعرض من مكانها رغم ذلك (خط بديل أعرض، تكبير الخط بالمتصفح...) */
 @media (min-width: 1101px) {
   .pub-nb-inner.is-tight .pub-brand-name { display: none; }
 }
@@ -470,7 +470,8 @@ a.pub-tb-item:hover { color: #fff; text-decoration: underline; }
   .pub-tb-soc { width: 24px; height: 24px; }
 }
 
-.pub-nav-links { position: relative; display: flex; align-self: stretch; gap: 1.35rem; margin-inline-start: 1.5rem; margin-inline-end: auto; min-width: 0; }
+/* gap/margin مضبوطين عشان اسم الاتحاد + القائمة + زر "دخول المقاول" يتّسعوا بالحاوية (1152px) — كانت 1.35rem/1.5rem وبتزيد 21px */
+.pub-nav-links { position: relative; display: flex; align-self: stretch; gap: 1rem; margin-inline-start: 1rem; margin-inline-end: auto; min-width: 0; }
 .pub-nav-item { display: flex; align-items: center; }
 .pub-nav-item { position: relative; }
 .pub-nav-link {

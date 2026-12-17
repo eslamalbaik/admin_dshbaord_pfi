@@ -403,11 +403,15 @@ onMounted(() => {
             <p class="directory-count"><b>{{ directoryTotal }}</b> نتيجة لـ "{{ directorySearched }}"</p>
             <div class="directory-grid">
               <article v-for="(c, ci) in directory" :key="c.membership_number" class="dcard" :class="`dcard-${c.membership_status}`" :style="{ animationDelay: `${(ci % 6) * 70}ms` }">
-                <span class="dstatus" :class="`dstatus-${c.membership_status}`"><i />{{ c.status_label }}</span>
                 <div class="dcard-head">
                   <span class="dcard-logo"><Building2 :size="26" :stroke-width="1.8" /></span>
-                  <h3>{{ c.name }}</h3>
-                  <span class="dcard-num"><BadgeCheck :size="14" /> رقم العضوية <b dir="ltr">{{ c.membership_number }}</b></span>
+                  <div class="dcard-id">
+                    <h3>{{ c.name }}</h3>
+                    <div class="dcard-tags">
+                      <span class="dcard-num"><BadgeCheck :size="14" /> رقم العضوية <b dir="ltr">{{ c.membership_number }}</b></span>
+                      <span class="dstatus" :class="`dstatus-${c.membership_status}`"><i />{{ c.status_label }}</span>
+                    </div>
+                  </div>
                 </div>
                 <div v-if="c.fields.length" class="dcard-fields">
                   <span class="dcard-fields-h">المجالات والتصنيف</span>
@@ -416,13 +420,15 @@ onMounted(() => {
                     <span v-if="f.grades.length" class="dfield-grades"><b v-for="g in f.grades" :key="g">{{ g }}</b></span>
                   </div>
                 </div>
-                <div v-if="c.authorized_person || (c.phone && c.phone_is_mobile)" class="dcard-auth">
-                  <span v-if="c.authorized_person" class="dcard-auth-name"><UserRound :size="15" /> المفوض: <b>{{ c.authorized_person }}</b></span>
-                  <a v-if="c.phone && c.phone_is_mobile" :href="`tel:+${waNumber(c.phone)}`" class="dcard-auth-phone" dir="ltr">{{ c.phone }}</a>
-                </div>
-                <div v-if="c.city || c.phone" class="dcard-meta">
-                  <span v-if="c.city" class="dcard-city"><MapPin :size="15" /> {{ c.city }}</span>
-                  <a v-if="c.phone" :href="`https://wa.me/${waNumber(c.phone)}`" target="_blank" rel="noopener noreferrer" class="dcard-wa" aria-label="تواصل عبر واتساب" title="تواصل عبر واتساب"><PublicSocialIcon name="whatsapp" :size="17" /> واتساب</a>
+                <div v-if="c.authorized_person || c.city || c.phone" class="dcard-side">
+                  <div v-if="c.authorized_person || (c.phone && c.phone_is_mobile)" class="dcard-auth">
+                    <span v-if="c.authorized_person" class="dcard-auth-name"><UserRound :size="15" /> المفوض: <b>{{ c.authorized_person }}</b></span>
+                    <a v-if="c.phone && c.phone_is_mobile" :href="`tel:+${waNumber(c.phone)}`" class="dcard-auth-phone" dir="ltr">{{ c.phone }}</a>
+                  </div>
+                  <div v-if="c.city || c.phone" class="dcard-meta">
+                    <span v-if="c.city" class="dcard-city"><MapPin :size="15" /> {{ c.city }}</span>
+                    <a v-if="c.phone" :href="`https://wa.me/${waNumber(c.phone)}`" target="_blank" rel="noopener noreferrer" class="dcard-wa" aria-label="تواصل عبر واتساب" title="تواصل عبر واتساب"><PublicSocialIcon name="whatsapp" :size="17" /> واتساب</a>
+                  </div>
                 </div>
               </article>
             </div>
@@ -751,37 +757,41 @@ onMounted(() => {
 .directory-results { width: 100%; max-width: 1000px; margin-top: 28px; }
 .directory-count { font-size: 14px !important; margin-bottom: 18px !important; color: rgba(255, 255, 255, .85) !important; }
 .directory-count b { color: var(--yellow); font-size: 16px; }
-/* النتيجة الواحدة/الاثنتين بتتوسّط، مش بتلزق بطرف الشبكة */
-.directory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 320px)); justify-content: center; gap: 18px; text-align: right; }
+/* بطاقة أفقية بعرض الشبكة: الهوية | المجالات | المفوض والتواصل */
+.directory-grid { display: grid; grid-template-columns: 1fr; gap: 16px; text-align: right; }
 .dcard {
   --st: var(--green);
-  position: relative; overflow: hidden; background: #fff; color: var(--ink); border-radius: 20px; padding: 26px 20px 18px;
-  display: flex; flex-direction: column; align-items: stretch; gap: 14px; animation: dcard-in .5s ease both;
+  position: relative; overflow: hidden; background: #fff; color: var(--ink); border-radius: 20px; padding: 20px 26px 20px 22px;
+  display: grid; grid-template-columns: minmax(240px, 1.1fr) 2fr minmax(190px, .9fr); grid-template-areas: "head fields side";
+  align-items: center; gap: 22px; animation: dcard-in .5s ease both;
   box-shadow: 0 12px 30px rgba(10, 10, 60, .2); transition: transform .25s, box-shadow .25s;
 }
-.dcard::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, var(--st), color-mix(in srgb, var(--st) 55%, #fff)); }
-.dcard:hover { transform: translateY(-5px); box-shadow: 0 20px 44px rgba(10, 10, 60, .32); }
+.dcard::before { content: ''; position: absolute; top: 0; bottom: 0; inset-inline-start: 0; width: 5px; background: linear-gradient(180deg, var(--st), color-mix(in srgb, var(--st) 55%, #fff)); }
+.dcard:hover { transform: translateY(-4px); box-shadow: 0 20px 44px rgba(10, 10, 60, .32); }
 .dcard-expired { --st: var(--orange); }
 .dcard-suspended { --st: #d6142b; }
-.dstatus { position: absolute; top: 16px; inset-inline-start: 14px; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.dstatus { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
 .dstatus i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .dstatus-active { background: #e3f6e8; color: var(--green); }
 .dstatus-expired { background: #fff1dc; color: var(--orange); }
 .dstatus-suspended { background: #fde8ea; color: #d6142b; }
-.dcard-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-top: 14px; padding-bottom: 14px; border-bottom: 1px dashed #dfe2ea; }
-.dcard-logo { width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, var(--navy), #2a2aa8); box-shadow: 0 10px 22px rgba(0, 0, 110, .3); }
+.dcard-head { grid-area: head; display: flex; align-items: center; gap: 14px; align-self: stretch; padding-inline-end: 22px; border-inline-end: 1px dashed #dfe2ea; }
+.dcard-logo { flex-shrink: 0; width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, var(--navy), #2a2aa8); box-shadow: 0 10px 22px rgba(0, 0, 110, .3); }
+.dcard-id { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.dcard-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .dcard h3 { font-size: 16.5px; font-weight: 800; line-height: 1.5; color: var(--ink); }
 .dcard-num { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); background: var(--navy-soft); border-radius: 999px; padding: 3px 12px; }
 .dcard-num svg { color: var(--navy); }
 .dcard-num b { color: var(--navy); font-weight: 800; }
-.dcard-fields { display: flex; flex-direction: column; gap: 8px; }
-.dcard-fields-h { font-size: 12px; font-weight: 800; color: var(--muted); }
+.dcard-fields { grid-area: fields; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.dcard-fields-h { grid-column: 1 / -1; font-size: 12px; font-weight: 800; color: var(--muted); }
 .dfield { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f6f7fb; border: 1px solid #e6e8ef; border-radius: 12px; padding: 8px 12px; }
 .dfield-name { font-size: 13px; font-weight: 700; color: var(--ink); }
 .dfield-grades { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .dfield-grades b { background: var(--orange-soft); color: var(--orange); border-radius: 8px; padding: 2px 9px; font-size: 11.5px; font-weight: 800; }
-.dcard-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px dashed #dfe2ea; }
-.dcard-auth { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.dcard-side { grid-area: side; display: flex; flex-direction: column; justify-content: center; gap: 12px; align-self: stretch; padding-inline-start: 22px; border-inline-start: 1px dashed #dfe2ea; }
+.dcard-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.dcard-auth { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
 .dcard-auth-name { display: flex; align-items: center; gap: 6px; line-height: 1.5; }
 .dcard-auth-name svg { color: var(--orange); flex-shrink: 0; }
 .dcard-auth-name b { color: var(--navy); font-weight: 800; }
@@ -849,6 +859,8 @@ onMounted(() => {
   .about-visual { max-width: 420px; margin: 0 auto; }
   .about-btn { float: none; }
   .cards-grid { grid-template-columns: repeat(2, 1fr); }
+  .dcard { grid-template-columns: 1fr 1fr; grid-template-areas: "head side" "fields fields"; gap: 18px; }
+  .dcard-fields { padding-top: 16px; border-top: 1px dashed #dfe2ea; }
   .app { grid-template-columns: 1fr; padding: 40px 28px 0; text-align: center; }
   .app-text p { margin-inline: auto; }
   .stores { justify-content: center; }
@@ -868,11 +880,12 @@ onMounted(() => {
   .partner img { height: 60px; max-width: 150px; }
   .feature { padding: 18px; gap: 14px; }
   .cards-grid { grid-template-columns: 1fr; }
-  .directory-grid { grid-template-columns: 1fr; }
+  .dcard { grid-template-columns: 1fr; grid-template-areas: "head" "fields" "side"; gap: 14px; padding: 20px 18px 18px 20px; }
+  .dcard-head { padding-inline-end: 0; padding-bottom: 14px; border-inline-end: 0; border-bottom: 1px dashed #dfe2ea; }
+  .dcard-fields { padding-top: 0; border-top: 0; grid-template-columns: 1fr; }
+  .dcard-side { padding-inline-start: 0; padding-top: 12px; border-inline-start: 0; border-top: 1px dashed #dfe2ea; }
   .section { padding-top: 100px; }
   .directory { margin-top: 100px; }
-  .dcard-head { flex-wrap: wrap; }
-  .dstatus { order: 3; margin-inline-start: 50px; }
   .app-wrap { padding-top: 100px; padding-bottom: 56px; }
   .partners-wrap { padding-bottom: 48px; }
   .ticker-wrap { margin-top: -20px; }

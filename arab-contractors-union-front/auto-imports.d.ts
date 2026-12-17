@@ -8,12 +8,15 @@ export {}
 declare global {
   const $api: typeof import('./resources/ts/utils/api')['$api']
   const ADMIN_ONLY_ROUTES: typeof import('./resources/ts/utils/permissions')['ADMIN_ONLY_ROUTES']
+  const APP_STORE_URL: typeof import('./resources/ts/utils/mobileApp')['APP_STORE_URL']
   const COOKIE_MAX_AGE_1_YEAR: typeof import('./resources/ts/utils/constants')['COOKIE_MAX_AGE_1_YEAR']
   const CreateUrl: typeof import('./src/@core/composable/CreateUrl')['CreateUrl']
   const DASHBOARD_ROLES: typeof import('./resources/ts/utils/permissions')['DASHBOARD_ROLES']
   const EffectScope: typeof import('vue')['EffectScope']
   const FINANCIAL_COLOR: typeof import('./resources/ts/utils/notificationMeta')['FINANCIAL_COLOR']
   const NOTIFICATIONS_KEY: typeof import('./resources/ts/composables/useNotifications')['NOTIFICATIONS_KEY']
+  const PLAY_STORE_URL: typeof import('./resources/ts/utils/mobileApp')['PLAY_STORE_URL']
+  const PUBLIC_FAQS: typeof import('./resources/ts/utils/publicFaqs')['PUBLIC_FAQS']
   const PUBLIC_SOCIAL_FOLLOW_TEXT: typeof import('./resources/ts/utils/publicSocialLinks')['PUBLIC_SOCIAL_FOLLOW_TEXT']
   const PUBLIC_SOCIAL_LINKS: typeof import('./resources/ts/utils/publicSocialLinks')['PUBLIC_SOCIAL_LINKS']
   const ROUTE_PERMISSIONS: typeof import('./resources/ts/utils/permissions')['ROUTE_PERMISSIONS']
@@ -69,6 +72,7 @@ declare global {
   const defineStore: typeof import('pinia')['defineStore']
   const describeRequestError: typeof import('./resources/ts/utils/requestError')['describeRequestError']
   const describeRule: typeof import('./resources/ts/utils/dialCodes')['describeRule']
+  const detectPlatform: typeof import('./resources/ts/utils/mobileApp')['detectPlatform']
   const dialCodes: typeof import('./resources/ts/utils/dialCodes')['dialCodes']
   const dismissToast: typeof import('./resources/ts/composables/useRealtimeAdminNotifications')['dismissToast']
   const displayPhone: typeof import('./resources/ts/utils/dialCodes')['displayPhone']
@@ -78,6 +82,7 @@ declare global {
   const extendRef: typeof import('@vueuse/core')['extendRef']
   const extractChanges: typeof import('./resources/ts/utils/activityLogDetails')['extractChanges']
   const fieldLabel: typeof import('./resources/ts/utils/activityLogDetails')['fieldLabel']
+  const fileExt: typeof import('./resources/ts/composables/usePublicLegalFiles')['fileExt']
   const firstAllowedRoute: typeof import('./resources/ts/utils/permissions')['firstAllowedRoute']
   const firstFile: typeof import('./resources/ts/utils/files')['firstFile']
   const formatAny: typeof import('./resources/ts/utils/activityLogDetails')['formatAny']
@@ -87,14 +92,18 @@ declare global {
   const formatNumber: typeof import('./resources/ts/utils/activityLogDetails')['formatNumber']
   const formatPhone: typeof import('./resources/ts/utils/dialCodes')['formatPhone']
   const formatSocialDate: typeof import('./resources/ts/utils/socialData')['formatSocialDate']
+  const formatSocialDateLong: typeof import('./resources/ts/utils/socialData')['formatSocialDateLong']
   const formatValue: typeof import('./resources/ts/utils/activityLogDetails')['formatValue']
   const getActivePinia: typeof import('pinia')['getActivePinia']
   const getCurrentInstance: typeof import('vue')['getCurrentInstance']
   const getCurrentScope: typeof import('vue')['getCurrentScope']
+  const getTurnstileToken: typeof import('./resources/ts/composables/useTurnstile')['getTurnstileToken']
   const h: typeof import('vue')['h']
   const hasAnyPermission: typeof import('./resources/ts/utils/permissions')['hasAnyPermission']
   const hasPermission: typeof import('./resources/ts/utils/permissions')['hasPermission']
   const hexToRgb: typeof import('./resources/ts/@core/utils/colorConverter')['hexToRgb']
+  const highlightDom: typeof import('./resources/ts/utils/highlight')['highlightDom']
+  const highlightText: typeof import('./resources/ts/utils/highlight')['highlightText']
   const idbDelete: typeof import('./resources/ts/utils/idbStore')['idbDelete']
   const idbGet: typeof import('./resources/ts/utils/idbStore')['idbGet']
   const idbSet: typeof import('./resources/ts/utils/idbStore')['idbSet']
@@ -110,6 +119,7 @@ declare global {
   const isIdbAvailable: typeof import('./resources/ts/utils/idbStore')['isIdbAvailable']
   const isNullOrUndefined: typeof import('./resources/ts/@core/utils/helpers')['isNullOrUndefined']
   const isObject: typeof import('./resources/ts/@core/utils/helpers')['isObject']
+  const isPageHidden: typeof import('./resources/ts/utils/hiddenPages')['isPageHidden']
   const isProxy: typeof import('vue')['isProxy']
   const isReactive: typeof import('vue')['isReactive']
   const isReadonly: typeof import('vue')['isReadonly']
@@ -192,6 +202,7 @@ declare global {
   const resolveVuetifyTheme: typeof import('./resources/ts/@core/utils/vuetify')['resolveVuetifyTheme']
   const rgbaToHex: typeof import('./resources/ts/@core/utils/colorConverter')['rgbaToHex']
   const sanitizeNumeric: typeof import('./resources/ts/utils/contractorValidation')['sanitizeNumeric']
+  const searchTerms: typeof import('./resources/ts/utils/highlight')['searchTerms']
   const setActivePinia: typeof import('pinia')['setActivePinia']
   const setMapStoreSuffix: typeof import('pinia')['setMapStoreSuffix']
   const shallowReactive: typeof import('vue')['shallowReactive']
@@ -199,10 +210,12 @@ declare global {
   const shallowRef: typeof import('vue')['shallowRef']
   const startProfileChangesBadge: typeof import('./resources/ts/composables/useProfileChangesBadge')['startProfileChangesBadge']
   const storeToRefs: typeof import('pinia')['storeToRefs']
+  const storeUrlForDevice: typeof import('./resources/ts/utils/mobileApp')['storeUrlForDevice']
   const subjectLabel: typeof import('./resources/ts/utils/activityLogDetails')['subjectLabel']
   const syncRef: typeof import('@vueuse/core')['syncRef']
   const syncRefs: typeof import('@vueuse/core')['syncRefs']
   const templateRef: typeof import('@vueuse/core')['templateRef']
+  const termRegex: typeof import('./resources/ts/utils/highlight')['termRegex']
   const throttledRef: typeof import('@vueuse/core')['throttledRef']
   const throttledWatch: typeof import('@vueuse/core')['throttledWatch']
   const toFileArray: typeof import('./resources/ts/utils/files')['toFileArray']
@@ -219,6 +232,7 @@ declare global {
   const tryOnMounted: typeof import('@vueuse/core')['tryOnMounted']
   const tryOnScopeDispose: typeof import('@vueuse/core')['tryOnScopeDispose']
   const tryOnUnmounted: typeof import('@vueuse/core')['tryOnUnmounted']
+  const turnstileEnabled: typeof import('./resources/ts/composables/useTurnstile')['turnstileEnabled']
   const unref: typeof import('vue')['unref']
   const unrefElement: typeof import('@vueuse/core')['unrefElement']
   const until: typeof import('@vueuse/core')['until']
@@ -354,6 +368,7 @@ declare global {
   const usePreferredReducedMotion: typeof import('@vueuse/core')['usePreferredReducedMotion']
   const usePrevious: typeof import('@vueuse/core')['usePrevious']
   const useProjection: typeof import('@vueuse/math')['useProjection']
+  const usePublicLegalFiles: typeof import('./resources/ts/composables/usePublicLegalFiles')['usePublicLegalFiles']
   const useRafFn: typeof import('@vueuse/core')['useRafFn']
   const useRealtimeAdminNotifications: typeof import('./resources/ts/composables/useRealtimeAdminNotifications')['useRealtimeAdminNotifications']
   const useRefHistory: typeof import('@vueuse/core')['useRefHistory']
@@ -451,11 +466,14 @@ declare module 'vue' {
   interface ComponentCustomProperties {
     readonly $api: UnwrapRef<typeof import('./resources/ts/utils/api')['$api']>
     readonly ADMIN_ONLY_ROUTES: UnwrapRef<typeof import('./resources/ts/utils/permissions')['ADMIN_ONLY_ROUTES']>
+    readonly APP_STORE_URL: UnwrapRef<typeof import('./resources/ts/utils/mobileApp')['APP_STORE_URL']>
     readonly COOKIE_MAX_AGE_1_YEAR: UnwrapRef<typeof import('./resources/ts/utils/constants')['COOKIE_MAX_AGE_1_YEAR']>
     readonly DASHBOARD_ROLES: UnwrapRef<typeof import('./resources/ts/utils/permissions')['DASHBOARD_ROLES']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly FINANCIAL_COLOR: UnwrapRef<typeof import('./resources/ts/utils/notificationMeta')['FINANCIAL_COLOR']>
     readonly NOTIFICATIONS_KEY: UnwrapRef<typeof import('./resources/ts/composables/useNotifications')['NOTIFICATIONS_KEY']>
+    readonly PLAY_STORE_URL: UnwrapRef<typeof import('./resources/ts/utils/mobileApp')['PLAY_STORE_URL']>
+    readonly PUBLIC_FAQS: UnwrapRef<typeof import('./resources/ts/utils/publicFaqs')['PUBLIC_FAQS']>
     readonly PUBLIC_SOCIAL_FOLLOW_TEXT: UnwrapRef<typeof import('./resources/ts/utils/publicSocialLinks')['PUBLIC_SOCIAL_FOLLOW_TEXT']>
     readonly PUBLIC_SOCIAL_LINKS: UnwrapRef<typeof import('./resources/ts/utils/publicSocialLinks')['PUBLIC_SOCIAL_LINKS']>
     readonly ROUTE_PERMISSIONS: UnwrapRef<typeof import('./resources/ts/utils/permissions')['ROUTE_PERMISSIONS']>
@@ -510,6 +528,7 @@ declare module 'vue' {
     readonly defineStore: UnwrapRef<typeof import('pinia')['defineStore']>
     readonly describeRequestError: UnwrapRef<typeof import('./resources/ts/utils/requestError')['describeRequestError']>
     readonly describeRule: UnwrapRef<typeof import('./resources/ts/utils/dialCodes')['describeRule']>
+    readonly detectPlatform: UnwrapRef<typeof import('./resources/ts/utils/mobileApp')['detectPlatform']>
     readonly dialCodes: UnwrapRef<typeof import('./resources/ts/utils/dialCodes')['dialCodes']>
     readonly dismissToast: UnwrapRef<typeof import('./resources/ts/composables/useRealtimeAdminNotifications')['dismissToast']>
     readonly displayPhone: UnwrapRef<typeof import('./resources/ts/utils/dialCodes')['displayPhone']>
@@ -519,6 +538,7 @@ declare module 'vue' {
     readonly extendRef: UnwrapRef<typeof import('@vueuse/core')['extendRef']>
     readonly extractChanges: UnwrapRef<typeof import('./resources/ts/utils/activityLogDetails')['extractChanges']>
     readonly fieldLabel: UnwrapRef<typeof import('./resources/ts/utils/activityLogDetails')['fieldLabel']>
+    readonly fileExt: UnwrapRef<typeof import('./resources/ts/composables/usePublicLegalFiles')['fileExt']>
     readonly firstAllowedRoute: UnwrapRef<typeof import('./resources/ts/utils/permissions')['firstAllowedRoute']>
     readonly firstFile: UnwrapRef<typeof import('./resources/ts/utils/files')['firstFile']>
     readonly formatAny: UnwrapRef<typeof import('./resources/ts/utils/activityLogDetails')['formatAny']>
@@ -528,14 +548,18 @@ declare module 'vue' {
     readonly formatNumber: UnwrapRef<typeof import('./resources/ts/utils/activityLogDetails')['formatNumber']>
     readonly formatPhone: UnwrapRef<typeof import('./resources/ts/utils/dialCodes')['formatPhone']>
     readonly formatSocialDate: UnwrapRef<typeof import('./resources/ts/utils/socialData')['formatSocialDate']>
+    readonly formatSocialDateLong: UnwrapRef<typeof import('./resources/ts/utils/socialData')['formatSocialDateLong']>
     readonly formatValue: UnwrapRef<typeof import('./resources/ts/utils/activityLogDetails')['formatValue']>
     readonly getActivePinia: UnwrapRef<typeof import('pinia')['getActivePinia']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
     readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>
+    readonly getTurnstileToken: UnwrapRef<typeof import('./resources/ts/composables/useTurnstile')['getTurnstileToken']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
     readonly hasAnyPermission: UnwrapRef<typeof import('./resources/ts/utils/permissions')['hasAnyPermission']>
     readonly hasPermission: UnwrapRef<typeof import('./resources/ts/utils/permissions')['hasPermission']>
     readonly hexToRgb: UnwrapRef<typeof import('./resources/ts/@core/utils/colorConverter')['hexToRgb']>
+    readonly highlightDom: UnwrapRef<typeof import('./resources/ts/utils/highlight')['highlightDom']>
+    readonly highlightText: UnwrapRef<typeof import('./resources/ts/utils/highlight')['highlightText']>
     readonly idbDelete: UnwrapRef<typeof import('./resources/ts/utils/idbStore')['idbDelete']>
     readonly idbGet: UnwrapRef<typeof import('./resources/ts/utils/idbStore')['idbGet']>
     readonly idbSet: UnwrapRef<typeof import('./resources/ts/utils/idbStore')['idbSet']>
@@ -550,6 +574,7 @@ declare module 'vue' {
     readonly isIdbAvailable: UnwrapRef<typeof import('./resources/ts/utils/idbStore')['isIdbAvailable']>
     readonly isNullOrUndefined: UnwrapRef<typeof import('./resources/ts/@core/utils/helpers')['isNullOrUndefined']>
     readonly isObject: UnwrapRef<typeof import('./resources/ts/@core/utils/helpers')['isObject']>
+    readonly isPageHidden: UnwrapRef<typeof import('./resources/ts/utils/hiddenPages')['isPageHidden']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
     readonly isReactive: UnwrapRef<typeof import('vue')['isReactive']>
     readonly isReadonly: UnwrapRef<typeof import('vue')['isReadonly']>
@@ -631,6 +656,7 @@ declare module 'vue' {
     readonly resolveVuetifyTheme: UnwrapRef<typeof import('./resources/ts/@core/utils/vuetify')['resolveVuetifyTheme']>
     readonly rgbaToHex: UnwrapRef<typeof import('./resources/ts/@core/utils/colorConverter')['rgbaToHex']>
     readonly sanitizeNumeric: UnwrapRef<typeof import('./resources/ts/utils/contractorValidation')['sanitizeNumeric']>
+    readonly searchTerms: UnwrapRef<typeof import('./resources/ts/utils/highlight')['searchTerms']>
     readonly setActivePinia: UnwrapRef<typeof import('pinia')['setActivePinia']>
     readonly setMapStoreSuffix: UnwrapRef<typeof import('pinia')['setMapStoreSuffix']>
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
@@ -638,10 +664,12 @@ declare module 'vue' {
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
     readonly startProfileChangesBadge: UnwrapRef<typeof import('./resources/ts/composables/useProfileChangesBadge')['startProfileChangesBadge']>
     readonly storeToRefs: UnwrapRef<typeof import('pinia')['storeToRefs']>
+    readonly storeUrlForDevice: UnwrapRef<typeof import('./resources/ts/utils/mobileApp')['storeUrlForDevice']>
     readonly subjectLabel: UnwrapRef<typeof import('./resources/ts/utils/activityLogDetails')['subjectLabel']>
     readonly syncRef: UnwrapRef<typeof import('@vueuse/core')['syncRef']>
     readonly syncRefs: UnwrapRef<typeof import('@vueuse/core')['syncRefs']>
     readonly templateRef: UnwrapRef<typeof import('@vueuse/core')['templateRef']>
+    readonly termRegex: UnwrapRef<typeof import('./resources/ts/utils/highlight')['termRegex']>
     readonly throttledRef: UnwrapRef<typeof import('@vueuse/core')['throttledRef']>
     readonly throttledWatch: UnwrapRef<typeof import('@vueuse/core')['throttledWatch']>
     readonly toFileArray: UnwrapRef<typeof import('./resources/ts/utils/files')['toFileArray']>
@@ -658,6 +686,7 @@ declare module 'vue' {
     readonly tryOnMounted: UnwrapRef<typeof import('@vueuse/core')['tryOnMounted']>
     readonly tryOnScopeDispose: UnwrapRef<typeof import('@vueuse/core')['tryOnScopeDispose']>
     readonly tryOnUnmounted: UnwrapRef<typeof import('@vueuse/core')['tryOnUnmounted']>
+    readonly turnstileEnabled: UnwrapRef<typeof import('./resources/ts/composables/useTurnstile')['turnstileEnabled']>
     readonly unref: UnwrapRef<typeof import('vue')['unref']>
     readonly unrefElement: UnwrapRef<typeof import('@vueuse/core')['unrefElement']>
     readonly until: UnwrapRef<typeof import('@vueuse/core')['until']>
@@ -790,6 +819,7 @@ declare module 'vue' {
     readonly usePreferredReducedMotion: UnwrapRef<typeof import('@vueuse/core')['usePreferredReducedMotion']>
     readonly usePrevious: UnwrapRef<typeof import('@vueuse/core')['usePrevious']>
     readonly useProjection: UnwrapRef<typeof import('@vueuse/math')['useProjection']>
+    readonly usePublicLegalFiles: UnwrapRef<typeof import('./resources/ts/composables/usePublicLegalFiles')['usePublicLegalFiles']>
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRealtimeAdminNotifications: UnwrapRef<typeof import('./resources/ts/composables/useRealtimeAdminNotifications')['useRealtimeAdminNotifications']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>

@@ -104,7 +104,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.b
           <RouterLink to="/landing">الرئيسية</RouterLink><span>/</span><span>مجلس الإدارة</span>
         </div>
         <h1 class="page-hero-title">مجلس الإدارة</h1>
-        <p class="page-hero-desc">مجلس إدارة اتحاد المقاولين الفلسطينيين — المحافظات الجنوبية (الدورة الانتخابية الثانية عشر 2023 – 2025)</p>
+        <p class="page-hero-desc">مجلس إدارة اتحاد المقاولين الفلسطينيين — المحافظات الجنوبية (الدورة الانتخابية الثانية عشر 2023 – 2026)</p>
       </div>
       <div class="pub-follow-slot"><PublicSocialFollow /></div>
     </div>
@@ -245,7 +245,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.b
 .pres-skyline { position: absolute; left: 1rem; bottom: 0; width: 330px; opacity: .55; pointer-events: none; }
 .pres-photo {
   position: relative; z-index: 1;
-  width: 200px; height: 215px; flex-shrink: 0;
+  width: 260px; height: 330px; flex-shrink: 0;
   border-radius: 18px; overflow: hidden;
   background: linear-gradient(160deg, #dfe6f4, #c4d0e8);
   box-shadow: 0 8px 22px rgba(13, 27, 75, .18);
@@ -286,7 +286,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.b
 }
 .m-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(26, 35, 126, .13); }
 .m-photo {
-  width: 74px; height: 74px; border-radius: 50%; object-fit: cover; object-position: top;
+  width: 140px; height: 140px; border-radius: 50%; object-fit: cover; object-position: top;
   border: 3px solid #e6ecf8; background: #eef2fa; margin-bottom: .6rem;
 }
 .m-pill {
@@ -317,7 +317,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.b
 @media (max-width: 640px) {
   .pres-card { flex-direction: column; text-align: center; }
   .pres-contacts { justify-content: center; }
-  .pres-photo { width: 180px; height: 200px; }
+  .pres-photo { width: 220px; height: 280px; }
   .members-grid { grid-template-columns: 1fr; }
   .members-heading h3 { font-size: 1.25rem; }
 }
@@ -332,7 +332,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.b
 .bm-close { position: absolute; z-index: 2; top: .9rem; inset-inline-start: .9rem; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .18); color: #fff; cursor: pointer; display: grid; place-items: center; transition: background .2s; }
 .bm-close:hover { background: rgba(255, 255, 255, .32); }
 .bm-body { padding: 0 1.75rem 1.75rem; display: flex; flex-direction: column; align-items: center; }
-.bm-photo { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; object-position: top; border: 5px solid #fff; box-shadow: 0 8px 22px rgba(13, 27, 75, .25); margin-top: -65px; background: #eef2fa; position: relative; z-index: 1; }
+.bm-photo { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; object-position: top; border: 5px solid #fff; box-shadow: 0 8px 22px rgba(13, 27, 75, .25); margin-top: -90px; background: #eef2fa; position: relative; z-index: 1; }
 .bm-name { font-family: 'Cairo', sans-serif; font-size: 1.45rem; font-weight: 900; color: #0d1b3e; margin: .8rem 0 .5rem; }
 .bm-pill { display: inline-block; background: #fff4dc; color: #b26a00; border: 1px solid #ffe0a3; border-radius: 50px; padding: .25rem 1rem; font-size: .8rem; font-weight: 700; }
 .bm-sub { font-size: .82rem; color: #6b7280; margin-top: .45rem; }
