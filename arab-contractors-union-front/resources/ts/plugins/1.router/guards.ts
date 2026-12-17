@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { themeConfig } from '@themeConfig'
 import { DASHBOARD_ROLES, canAccessRoute, firstAllowedRoute, isSupervisor } from '@/utils/permissions'
 import { isPageHidden } from '@/utils/hiddenPages'
+import { applyRouteSeo } from '@/seo/applyRouteSeo'
 
 const waitForAuthInit = (authStore: any) => {
   if (!authStore.isInitializing)
@@ -171,7 +172,8 @@ export const setupGuards = (router: _RouterTyped<RouteNamedMap & { [key: string]
 
   // afterEach بيتنادى كمان للتنقل الملغى أو المحوَّل، أما فشل تحميل الصفحة نفسها فبيروح لـonError
   router.afterEach(to => {
-    document.title = resolveDocumentTitle(to.name)
+    // الموقع العام: عنوان ووصف خاص لكل صفحة (resources/ts/seo/sitePages.ts)
+    document.title = applyRouteSeo(to.path) ?? resolveDocumentTitle(to.name)
 
     // الموقع العام: الشعار يكمّل تجميعه بسرعة (≈1.1 ثانية) بدل 2 ثانية المخصّصة للداشبورد
     routeLoading.done(to.path.startsWith('/landing') ? 1100 : undefined)

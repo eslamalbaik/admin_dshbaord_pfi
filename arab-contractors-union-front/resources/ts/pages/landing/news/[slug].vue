@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import api from '@/plugins/axios'
 import PublicSocialIcon from '@/components/PublicSocialIcon.vue'
 import { highlightDom, highlightText, searchTerms } from '@/utils/highlight'
+import { applyArticleSeo } from '@/seo/applyRouteSeo'
 import { CalendarDays, ChevronLeft, ChevronRight, FolderOpen, Newspaper, Printer, Search, Share2, UserRound, X } from 'lucide-vue-next'
 
 definePage({
@@ -138,6 +139,7 @@ onMounted(async () => {
     const slug = route.params.slug as string
     const res = await api.get(`/api/v1/news/${slug}`)
     news.value = res.data.items
+    document.title = applyArticleSeo(route.path, news.value!.title, news.value!.excerpt, news.value!.image)
     applyMarks()
   } catch (err: any) {
     if (err?.response?.status === 404) notFound.value = true

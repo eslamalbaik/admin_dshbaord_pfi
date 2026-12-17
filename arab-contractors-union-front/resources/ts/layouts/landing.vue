@@ -50,9 +50,9 @@ function heroStyle(path: string) {
     <!-- each public page fades/slides in when navigating from the header (off for reduced motion) -->
     <RouterView v-slot="{ Component, route }">
       <Transition name="lp-page" mode="out-in">
-        <div :key="route.path" class="lp-page" :style="heroStyle(route.path)">
+        <main :key="route.path" class="lp-page" :style="heroStyle(route.path)">
           <component :is="Component" />
-        </div>
+        </main>
       </Transition>
     </RouterView>
     <PublicFooter />

@@ -251,7 +251,7 @@ onMounted(() => {
       <div class="pub-follow-slot"><PublicSocialFollow /></div>
     </header>
 
-    <main class="pub-cont vp-main">
+    <div class="pub-cont vp-main">
       <!-- ═══ Search ═══ -->
       <form class="vp-search" role="search" @submit.prevent="verify">
         <label for="serial" class="vp-label">{{ t.serialLabel }}</label>
@@ -452,7 +452,7 @@ onMounted(() => {
           <p>{{ t.s3d }}</p>
         </article>
       </section>
-    </main>
+    </div>
   </div>
 </template>
 

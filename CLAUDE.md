@@ -172,6 +172,27 @@ Three traps:
 
 `post_max_size` must stay comfortably above `upload_max_filesize` so a multi-document submit fits, and `client_max_body_size` above `post_max_size` so nginx is never the limiting factor — nginx rejects with a bare 413 that the frontend cannot explain. Laravel's own `max:` rules in `ContractorController::getValidationRules()` are pinned to `upload_max_filesize`; move them together.
 
+### `index.html` is served `Cache-Control: no-cache` — nginx, all three frontend vhosts
+
+Also server state `deploy-vps.sh` does not manage. Added 2026-12-01 after Edge kept showing the old site after a successful deploy: nginx sent `index.html` with no `Cache-Control`, so browsers cached it heuristically and kept requesting the previous build's hashed `assets/*.js`. Each frontend vhost — `sites-available/pcuorg.cloud` (staging), `production.pcuorg.cloud` and `pcu.org.ps` (both production) — now has `location = /index.html { add_header Cache-Control "no-cache" always; }` right after `location /`. It covers SPA routes too, since `try_files ... /index.html` re-enters that location. Hashed `assets/` keep the 30-day `expires`. Backups of the previous configs: `/root/backups/nginx-cache-20261201-102358/`. Verify with `curl -sI https://staging.pcuorg.cloud/contractor/login | grep -i cache-control`.
+
+### SEO / GEO pages — build-time HTML per public page, served by nginx `try_files $uri.html`
+
+Link-preview scrapers (WhatsApp, Facebook) and AI crawlers (GPTBot, ClaudeBot, PerplexityBot...) don't run JS, so the SPA's `index.html` is all they see. [seo.vite.ts](arab-contractors-union-front/seo.vite.ts) therefore writes, after every build: `dist/landing.html` + `dist/landing/<page>.html` (meta, OG, JSON-LD `@graph`, and the page's text as visually-hidden semantic HTML inside `#app` that Vue replaces on mount), `dist/landing/news/<slug>.html` (fetched from `VITE_API_BASE_URL` at build time — a fetch failure only skips them, never fails the build; news published after a deploy have no static page until the next one), `sitemap.xml`, `llms.txt` and `robots.txt` (there is no `public/robots.txt` any more). Content lives in [sitePages.ts](arab-contractors-union-front/resources/ts/seo/sitePages.ts) and [publicFaqs.ts](arab-contractors-union-front/resources/ts/utils/publicFaqs.ts); `sitePages.ts` duplicates the board members and services text from their pages — update both together.
+
+Production vs staging is inferred from `VITE_API_BASE_URL` containing `api-production.` (override with `VITE_SITE_URL` / `VITE_ROBOTS`): production gets `index, follow`, canonical `https://pcu.org.ps` and an AI-bot-friendly `robots.txt`; staging/local get `noindex` and `Disallow: /`. Pages in `VITE_HIDDEN_PAGES` get no static file.
+
+**Needs server state `deploy-vps.sh` does not manage** — in each frontend vhost, before `location /`:
+
+```nginx
+location /landing {
+    try_files $uri.html /index.html;
+    add_header Cache-Control "no-cache" always;
+}
+```
+
+Without it the files are harmless but unused. Don't use a directory-per-page layout instead: `try_files $uri/` makes nginx 301 `/landing/board` → `/landing/board/` (tested 2026-12-17).
+
 ### Uploads under `storage/app/public/`
 
 `.gitignore` excludes `contractors/`, `certificates/`, `receipts/`, `announcements/`, `events/`, `news/`. These once held committed dev placeholders; production has real uploads at the same paths. `deploy-vps.sh`'s rsync already passes `--exclude='storage/app/public'` so a normal deploy never touches these — but if anyone ever runs `git` directly inside `/var/www/pcuorg/api` or `/var/www/pcuorg/monorepo` and a `pull`/`reset` aborts with *"local changes would be overwritten"* there, back up (`tar -czf ~/backup.tar.gz storage/app/public`) before discarding anything — a bare `git checkout -- storage/` restores placeholders over real files and a subsequent pull then deletes them.

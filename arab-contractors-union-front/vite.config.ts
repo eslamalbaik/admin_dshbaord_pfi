@@ -13,6 +13,7 @@ import vuetify from 'vite-plugin-vuetify'
 import svgLoader from 'vite-svg-loader'
 import { visualizer } from 'rollup-plugin-visualizer'
 import type { Plugin } from 'vite'
+import { seoMetaPages } from './seo.vite'
 
 // معرّف فريد لكل بناء: يُخبَز في الكود (__APP_BUILD_ID__) ويُكتب في dist/version.json.
 // الواجهة المفتوحة تقارن الاثنين لتعرف أن إصداراً جديداً نُشر (useAppUpdateCheck).
@@ -100,6 +101,7 @@ export default defineConfig({
     }),
     svgLoader(),
     buildVersionFile(),
+    seoMetaPages(),
     visualizer({
       filename: 'stats.html',
       open: false,

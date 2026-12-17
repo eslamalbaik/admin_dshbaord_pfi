@@ -137,7 +137,7 @@ onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); document.b
 
         <div class="pres-body">
           <span class="pres-pill">رئيس مجلس الإدارة</span>
-          <h1 class="pres-name">{{ boardMembers[0].name }}</h1>
+          <h2 class="pres-name">{{ boardMembers[0].name }}</h2>
           <h2 class="pres-title">{{ boardMembers[0].subPosition }}</h2>
           <p class="pres-bio">{{ boardMembers[0].bio }}</p>
 

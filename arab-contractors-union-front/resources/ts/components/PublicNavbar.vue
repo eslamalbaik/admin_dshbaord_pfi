@@ -245,7 +245,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="pub-header" :class="{ 'is-scrolled': scrolled }">
+  <header class="pub-header" :class="{ 'is-scrolled': scrolled }">
     <!-- Blue contact strip above the white navbar -->
     <div class="pub-topbar">
       <div class="pub-container pub-topbar-inner">
@@ -382,7 +382,7 @@ onUnmounted(() => {
       </div>
     </nav>
     <PublicAppDownloadDialog v-model="showAppDialog" />
-  </div>
+  </header>
 </template>
 
 <style scoped>

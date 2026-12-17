@@ -20,22 +20,15 @@
         href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&display=swap">
     </noscript>
 
-    <title>اتحاد المقاولين الفلسطينيين</title>
-
-    <!-- Open Graph / Social Sharing -->
-    <meta property="og:type"        content="website" />
-    <meta property="og:title"       content="اتحاد المقاولين الفلسطينيين — لوحة التحكم" />
-    <meta property="og:description" content="لوحة تحكم إدارة اتحاد المقاولين الفلسطينيين" />
-    <meta property="og:site_name"   content="Palestinian Contractors Union" />
-    <meta property="og:locale"      content="ar_PS" />
-
-    <!-- SEO -->
-    <meta name="description" content="لوحة تحكم إدارة اتحاد المقاولين الفلسطينيين" />
-    <meta name="robots"      content="noindex, nofollow" />
+    <!-- SEO + Open Graph: يولّدها pcu-seo-meta بـ vite.config.ts من resources/ts/seo/sitePages.ts -->
+    <meta name="theme-color" content="#000269" />
+    <!-- pcu:seo -->
 
     <!-- Loader Styles -->
     <style>
       body { margin: 0; font-family: 'Cairo', sans-serif; }
+      /* نصّ الصفحة للزواحف (seo.vite.ts): مخفي بصرياً لحد ما Vue يركب ويستبدله بالصفحة الحقيقية */
+      .pcu-prerender { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
       html { overflow-x: hidden; overflow-y: scroll; }
       #loading-bg {
         position: absolute;
@@ -97,6 +90,7 @@
           <div class="effect-3 effects"></div>
         </div>
       </div>
+      <!-- pcu:prerender -->
     </div>
     <script type="module" src="/resources/ts/main.ts"></script>
   </body>
